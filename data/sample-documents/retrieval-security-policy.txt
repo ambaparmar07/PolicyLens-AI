@@ -1,0 +1,5 @@
+SECURITY POLICY
+Policy code: SEC-IR-004
+Section 12.3
+
+Security incidents must be reported within 24 hours of discovery.

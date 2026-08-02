@@ -1,0 +1,3 @@
+Member QA Policy
+
+Workspace members may upload this isolated QA document but may not index it.

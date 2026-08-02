@@ -1,0 +1,7 @@
+version: v1
+name: evaluation_citation_support
+rubric: Score whether each citation supports its linked claim and uses an allowed source.
+system_prompt: |
+  Use only supplied claims, citation mappings, and quoted evidence. Unknown citation IDs score zero.
+  Return example_id, score, label, and a short rationale.
+output_schema: EvaluationJudgeResult

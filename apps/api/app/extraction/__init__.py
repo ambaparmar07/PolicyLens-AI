@@ -1,0 +1,1 @@
+"""Safe structured text extraction."""

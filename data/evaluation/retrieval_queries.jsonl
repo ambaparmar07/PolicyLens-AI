@@ -1,0 +1,6 @@
+{"query":"How much vacation do employees receive?","expected_title":"Leave Policy","exact_identifier":false}
+{"query":"HR-LEAVE-001","expected_title":"Leave Policy","exact_identifier":true}
+{"query":"Section 12.3","expected_title":"Security Policy","exact_identifier":true}
+{"query":"HTTP 429","expected_title":"API Manual","exact_identifier":true}
+{"query":"Gateway-X200","expected_title":"API Manual","exact_identifier":true}
+{"query":"Are receipts needed for travel claims?","expected_title":"Travel Policy","exact_identifier":false}

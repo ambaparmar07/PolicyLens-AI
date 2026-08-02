@@ -1,0 +1,58 @@
+groups:
+  - name: policylens_alerts
+    rules:
+      - alert: WorkerDown
+        expr: jobs_active_count > 0 and worker_count == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Celery worker pool is offline while active jobs exist"
+
+      - alert: QueueBacklog
+        expr: outbox_pending_count > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High background job queue backlog detected (>50 pending events)"
+
+      - alert: RetryStorm
+        expr: rate(jobs_failed_count[5m]) > 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Excessive background processing job retries/failures"
+
+      - alert: DeadLetterGrowth
+        expr: dead_letter_count > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unrecoverable dead letter job failure detected"
+
+      - alert: RedisUnavailable
+        expr: redis_status == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "Redis job broker is unreachable"
+
+      - alert: WeaviateUnavailable
+        expr: weaviate_status == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "Weaviate vector database is unreachable"
+
+      - alert: JobTimeout
+        expr: oldest_active_job_age_seconds > 600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Active document processing job running for over 10 minutes"

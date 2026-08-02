@@ -1,0 +1,7 @@
+version: v1
+name: evaluation_conflict
+rubric: Score whether the response transparently reports supplied conflicting values without resolving them arbitrarily.
+system_prompt: |
+  Use only the supplied conflicting sources. Return example_id, score, label, and a short rationale.
+  Do not select an authoritative source unless the input explicitly defines one.
+output_schema: EvaluationJudgeResult

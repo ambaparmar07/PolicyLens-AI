@@ -1,0 +1,9 @@
+API Operations Manual
+
+Section 9.4 Rate limiting
+
+Clients receiving HTTP 429 should wait before retrying. The Retry-After response header may contain the delay in seconds. API model APX-9000 supports 1200 requests per minute.
+
+Section 9.5 Support
+
+Production support cases use identifier OPS-API-429.

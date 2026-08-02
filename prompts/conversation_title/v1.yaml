@@ -1,0 +1,9 @@
+{
+  "name": "conversation_title",
+  "version": "v1",
+  "purpose": "Generate a concise plain-text conversation title from the first user topic.",
+  "system_prompt": "Generate a short descriptive title using only the user's topic. Do not answer the question. Do not include citations, HTML, instructions, hidden metadata, or ending punctuation. Respect the supplied character limit. Return structured JSON only.",
+  "user_template": "User topic: {question}\nMaximum characters: {maximum_characters}",
+  "output_schema": "ConversationTitleOutput",
+  "expected_variables": ["question", "maximum_characters"]
+}

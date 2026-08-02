@@ -1,0 +1,7 @@
+SECURITY INCIDENT REPORTING
+
+Employees must report any suspected security incident to the Security Operations
+team within 24 hours of discovery.
+
+Reports should include the affected system, discovery time, and a concise
+description of the suspected impact.

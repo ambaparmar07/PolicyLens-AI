@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: policylens-api
+  labels:
+    app: policylens-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: policylens-api
+  template:
+    metadata:
+      labels:
+        app: policylens-api
+    spec:
+      containers:
+        - name: api
+          image: policylens-api:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: policylens-config
+            - secretRef:
+                name: policylens-secrets
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "2000m"
+              memory: "2Gi"

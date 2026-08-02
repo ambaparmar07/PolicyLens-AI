@@ -1,0 +1,38 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 1,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "title": "Active Document Jobs",
+      "type": "stat",
+      "targets": [{ "expr": "jobs_active_count", "legendFormat": "Active Jobs" }]
+    },
+    {
+      "title": "Pending Outbox Events",
+      "type": "stat",
+      "targets": [{ "expr": "outbox_pending_count", "legendFormat": "Pending Outbox" }]
+    },
+    {
+      "title": "Dead Letter Queue Count",
+      "type": "stat",
+      "targets": [{ "expr": "dead_letter_count", "legendFormat": "Dead Letters" }]
+    },
+    {
+      "title": "Searchable Documents Count",
+      "type": "stat",
+      "targets": [{ "expr": "searchable_documents_count", "legendFormat": "Searchable Docs" }]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["policylens", "rag"],
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "PolicyLens Production RAG Operations",
+  "version": 1
+}

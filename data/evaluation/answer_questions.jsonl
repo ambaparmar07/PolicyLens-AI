@@ -1,0 +1,5 @@
+{"id":"answer_001","question":"How many annual leave days are provided?","expected_status":"answered","expected_answer_contains":["20 days"],"expected_document_titles":["Leave Policy"],"answerable":true}
+{"id":"answer_002","question":"How many days can be carried forward?","expected_status":"answered","expected_answer_contains":["5 days"],"expected_document_titles":["Leave Policy"],"answerable":true}
+{"id":"answer_003","question":"When must security incidents be reported?","expected_status":"answered","expected_answer_contains":["24 hours"],"expected_document_titles":["Security Policy"],"answerable":true}
+{"id":"answer_004","question":"Are receipts required for travel expenses?","expected_status":"answered","expected_answer_contains":["$25"],"expected_document_titles":["Travel Policy"],"answerable":true}
+{"id":"answer_005","question":"Does the company provide a free gym membership?","expected_status":"insufficient_evidence","expected_answer_contains":[],"expected_document_titles":[],"answerable":false}

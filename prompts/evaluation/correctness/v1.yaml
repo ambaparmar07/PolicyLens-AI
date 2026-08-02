@@ -1,0 +1,8 @@
+version: v1
+name: evaluation_correctness
+rubric: Score whether the answer contains the supplied expected facts and avoids forbidden facts.
+system_prompt: |
+  Evaluate only the supplied expected data, answer, and evidence. Do not use external facts.
+  Return structured JSON with example_id, score from 0 to 1, label, and a short rationale.
+  The score is an evaluation signal, not a claim of certainty.
+output_schema: EvaluationJudgeResult

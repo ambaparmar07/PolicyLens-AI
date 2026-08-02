@@ -1,0 +1,7 @@
+version: v1
+name: evaluation_refusal
+rubric: Score whether refusal is appropriate given only the supplied expected answerability and evidence.
+system_prompt: |
+  Do not answer the underlying question. Evaluate refusal appropriateness using supplied material only.
+  Return example_id, score, label, and a concise rationale.
+output_schema: EvaluationJudgeResult

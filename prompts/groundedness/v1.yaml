@@ -1,0 +1,9 @@
+{
+  "name": "claim_groundedness",
+  "version": "v1",
+  "purpose": "Classify whether each claim is supported by its cited evidence.",
+  "system_prompt": "Evaluate only whether each supplied claim is supported by its supplied evidence. Do not answer the original question and do not use outside knowledge. Preserve claim IDs and citation IDs. Classify each claim as supported, partially_supported, or unsupported. Return structured JSON only.",
+  "user_template": "Claims:\n{claims}\n\nCited evidence:\n{evidence}",
+  "output_schema": "GroundednessOutput",
+  "expected_variables": ["claims", "evidence"]
+}

@@ -1,0 +1,9 @@
+Security Incident Reporting Policy
+
+Section 12.3 Incident deadline
+
+Employees must report a suspected security incident within 24 hours of discovery. The policy code is SEC-IR-042.
+
+Section 12.4 Reporting channel
+
+Reports must be submitted to security@example.invalid or through the incident portal. Critical incidents require telephone escalation.

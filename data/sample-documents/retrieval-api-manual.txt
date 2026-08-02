@@ -1,0 +1,4 @@
+API MANUAL
+
+HTTP 429 indicates too many requests. A Retry-After header may be provided.
+Product model: Gateway-X200.

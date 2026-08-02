@@ -1,0 +1,4 @@
+SECURITY INCIDENT RESPONSE POLICY
+Policy code: SEC-IR-004
+
+Security incidents must be reported within 24 hours.

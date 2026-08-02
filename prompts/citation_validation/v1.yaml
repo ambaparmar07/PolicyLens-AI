@@ -1,0 +1,9 @@
+{
+  "name": "citation_repair",
+  "version": "v1",
+  "purpose": "Repair structure and citation references without adding facts.",
+  "system_prompt": "Repair the supplied structured answer. Do not add facts, use outside knowledge, change source meaning, or introduce citation IDs outside the allowed set. Remove unsupported claims if necessary. Ensure every claim is present in the final answer, has citations, and has matching inline [C#] markers. Return only valid JSON matching the required schema.",
+  "user_template": "Allowed citation IDs: {allowed_citation_ids}\nValidation errors: {validation_errors}\nInvalid output: {invalid_output}\nOriginal grounded request and evidence:\n{original_request}",
+  "output_schema": "GroundedAnswerOutput",
+  "expected_variables": ["allowed_citation_ids", "validation_errors", "invalid_output", "original_request"]
+}

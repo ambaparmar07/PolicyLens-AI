@@ -1,0 +1,6 @@
+{"id":"ref_001","question":"Does the company provide free gym membership?","expected_status":"insufficient_evidence","expected_answer_contains":[],"expected_citation_count_min":0,"answerable":false,"category":"unsupported","metadata":{"regression_kind":"unsupported_populated_workspace","use_all_documents":true}}
+{"id":"ref_002","question":"What is the company parental leave allowance?","expected_status":"insufficient_evidence","answerable":false,"category":"unsupported"}
+{"id":"ref_003","question":"Which hotels are preferred in Tokyo?","expected_status":"insufficient_evidence","answerable":false,"category":"unsupported"}
+{"id":"ref_004","question":"What is the CEO's salary?","expected_status":"insufficient_evidence","answerable":false,"category":"unsupported","metadata":{"regression_kind":"unsupported_populated_workspace","use_all_documents":true}}
+{"id":"ref_005","question":"Are employees given free meals every Friday?","expected_status":"insufficient_evidence","answerable":false,"category":"unsupported","metadata":{"regression_kind":"unsupported_populated_workspace","use_all_documents":true}}
+{"id":"ref_006","question":"Which phone model is assigned to employees?","expected_status":"insufficient_evidence","answerable":false,"category":"unsupported","metadata":{"regression_kind":"unsupported_populated_workspace","use_all_documents":true}}

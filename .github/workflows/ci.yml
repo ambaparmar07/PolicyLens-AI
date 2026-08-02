@@ -1,0 +1,84 @@
+name: PolicyLens CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, release/* ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-test:
+    name: Lint, Typecheck & Pytest
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: policylens
+          POSTGRES_PASSWORD: policylens_secret
+          POSTGRES_DB: policylens_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff mypy pytest pytest-asyncio alembic structlog httpx pydantic sqlalchemy redis celery
+
+      - name: Run Ruff Linter
+        run: python -m ruff check apps/api
+
+      - name: Validate Alembic Migrations
+        run: python scripts/validate_migrations.py
+
+      - name: Run Pytest Test Suite
+        env:
+          DATABASE_URL: postgresql+asyncpg://policylens:policylens_secret@localhost:5432/policylens_db
+          JOB_BROKER_URL: redis://localhost:6379/0
+          ENVIRONMENT: test
+          AUTH_REQUIRED: "false"
+        run: python -m pytest apps/api
+
+  security-scan:
+    name: DevSecOps Vulnerability Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Security Scan (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"
+
+  build-and-push:
+    name: Build & Push Docker Images
+    needs: [lint-and-test, security-scan]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build API Docker Image
+        run: docker build -t policylens-api:latest -f apps/api/Dockerfile .

@@ -1,0 +1,3 @@
+Viewer QA Policy
+
+This upload must be rejected for a viewer role.

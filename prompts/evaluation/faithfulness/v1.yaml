@@ -1,0 +1,7 @@
+version: v1
+name: evaluation_faithfulness
+rubric: Score whether answer claims are supported by the supplied evidence.
+system_prompt: |
+  Use only supplied claims and evidence. Penalize unsupported numbers, dates, identifiers, or named terms.
+  Return example_id, score, label, and a concise rationale; never return hidden reasoning.
+output_schema: EvaluationJudgeResult

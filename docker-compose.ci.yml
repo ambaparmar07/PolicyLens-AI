@@ -1,0 +1,50 @@
+services:
+  postgres:
+    volumes:
+      - ci_postgres:/var/lib/postgresql/data
+  weaviate:
+    volumes:
+      - ci_weaviate:/var/lib/weaviate
+  api:
+    environment:
+      ENABLE_EVALUATION_ENDPOINTS: "true"
+      EMBEDDING_PROVIDER: deterministic
+      LLM_PROVIDER: deterministic
+      RERANKER_PROVIDER: deterministic
+      CONVERSATION_QUERY_PROVIDER: deterministic
+  quality:
+    build:
+      context: ./apps/api
+    user: root
+    working_dir: /workspace/apps/api
+    environment:
+      DATABASE_URL: postgresql://policylens:change-me-local-only@postgres:5432/policylens
+      WEAVIATE_URL: http://weaviate:8080
+      WEAVIATE_GRPC_HOST: weaviate
+      EMBEDDING_PROVIDER: deterministic
+      LLM_PROVIDER: deterministic
+      RERANKER_PROVIDER: deterministic
+      CONVERSATION_QUERY_PROVIDER: deterministic
+      EVAL_DATASET_PATH: /workspace/data/evaluation/golden
+      EVAL_THRESHOLDS_PATH: /workspace/config/evaluation_thresholds.yaml
+      EVAL_REPORT_DIRECTORY: /workspace/data/evaluation/reports
+    volumes:
+      - .:/workspace
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        python -m alembic upgrade head &&
+        python -m scripts.validate_evaluation_dataset --dataset-path /workspace/data/evaluation/golden &&
+        python -m pytest tests/unit tests/test_health.py &&
+        python -m ruff check --no-cache . &&
+        echo "Seed and full data-dependent evaluation run through the API workflow after service startup."
+    depends_on:
+      postgres:
+        condition: service_healthy
+      weaviate:
+        condition: service_healthy
+
+volumes:
+  ci_postgres:
+  ci_weaviate:
