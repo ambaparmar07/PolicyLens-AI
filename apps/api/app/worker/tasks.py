@@ -254,7 +254,9 @@ async def _run_pipeline(
                         c.index_error = None
                     await session.commit()
                     for c in stale_chunks:
-                        if type(c).__module__ != "unittest.mock" and hasattr(type(c), "__tablename__"):
+                        if type(c).__module__ != "unittest.mock" and hasattr(
+                            type(c), "__tablename__"
+                        ):
                             await session.refresh(c)
 
                     embedding_inputs = [

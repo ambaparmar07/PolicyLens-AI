@@ -22,10 +22,10 @@ describe("HealthDashboard", () => {
 
     render(<HealthDashboard />);
 
+    expect(await screen.findByText("Application version 0.1.0")).toBeInTheDocument();
     expect(screen.getByText("API connection")).toBeInTheDocument();
     expect(screen.getByText("PostgreSQL")).toBeInTheDocument();
     expect(screen.getByText("Weaviate")).toBeInTheDocument();
-    expect(await screen.findByText("Application version 0.1.0")).toBeInTheDocument();
     expect(screen.getAllByText("healthy")).toHaveLength(3);
   });
 });
