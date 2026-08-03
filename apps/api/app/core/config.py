@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import AnyHttpUrl, Field, PostgresDsn, model_validator
+from pydantic import AliasChoices, AnyHttpUrl, Field, PostgresDsn, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,21 +14,25 @@ class Settings(BaseSettings):
         populate_by_name=True,
     )
 
-    name: str = Field(default="PolicyLens AI", validation_alias="APP_NAME")
-    version: str = Field(default="0.1.0", validation_alias="APP_VERSION")
-    environment: str = Field(default="development", validation_alias="APP_ENVIRONMENT")
-    log_level: str = Field(default="INFO", validation_alias="APP_LOG_LEVEL")
+    name: str = Field(default="PolicyLens AI", validation_alias=AliasChoices("name", "APP_NAME"))
+    version: str = Field(default="0.1.0", validation_alias=AliasChoices("version", "APP_VERSION"))
+    environment: str = Field(
+        default="development", validation_alias=AliasChoices("environment", "APP_ENVIRONMENT")
+    )
+    log_level: str = Field(default="INFO", validation_alias=AliasChoices("log_level", "APP_LOG_LEVEL"))
     cors_origins: list[AnyHttpUrl] = Field(
         default=["http://localhost:3000"],
-        validation_alias="APP_CORS_ORIGINS",
+        validation_alias=AliasChoices("cors_origins", "APP_CORS_ORIGINS"),
     )
     database_url: PostgresDsn = Field(
-        default=PostgresDsn("postgresql://policylens:policylens_secret@localhost:5432/policylens_db"),
-        validation_alias="DATABASE_URL",
+        default=PostgresDsn(
+            "postgresql://policylens:policylens_secret@localhost:5432/policylens_db"
+        ),
+        validation_alias=AliasChoices("database_url", "DATABASE_URL"),
     )
     weaviate_url: AnyHttpUrl = Field(
         default=AnyHttpUrl("http://localhost:8080"),
-        validation_alias="WEAVIATE_URL",
+        validation_alias=AliasChoices("weaviate_url", "WEAVIATE_URL"),
     )
     health_check_timeout: float = Field(default=2.0, ge=0.1, le=10.0)
     database_pool_size: int = Field(default=5, ge=1, le=50)
@@ -178,19 +182,29 @@ class Settings(BaseSettings):
     eval_max_absolute_regression: float = Field(default=0.03, ge=0)
     eval_max_relative_regression: float = Field(default=0.05, ge=0)
     eval_latency_regression_percent: float = Field(default=25, ge=0)
-    auth_provider: str = Field(default="development", validation_alias="AUTH_PROVIDER")
-    auth_required: bool = Field(default=True, validation_alias="AUTH_REQUIRED")
+    auth_provider: str = Field(
+        default="development",
+        validation_alias=AliasChoices("auth_provider", "AUTH_PROVIDER"),
+    )
+    auth_required: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("auth_required", "AUTH_REQUIRED"),
+    )
     auth_development_enabled: bool = Field(
-        default=True, validation_alias="AUTH_DEVELOPMENT_ENABLED"
+        default=True,
+        validation_alias=AliasChoices("auth_development_enabled", "AUTH_DEVELOPMENT_ENABLED"),
     )
     auth_jwt_issuer: str | None = Field(
-        default="http://localhost/issuer", validation_alias="AUTH_JWT_ISSUER"
+        default="http://localhost/issuer",
+        validation_alias=AliasChoices("auth_jwt_issuer", "AUTH_JWT_ISSUER"),
     )
     auth_jwt_audience: str | None = Field(
-        default="policylens", validation_alias="AUTH_JWT_AUDIENCE"
+        default="policylens",
+        validation_alias=AliasChoices("auth_jwt_audience", "AUTH_JWT_AUDIENCE"),
     )
     auth_jwt_jwks_url: str | None = Field(
-        default="http://localhost/jwks.json", validation_alias="AUTH_JWT_JWKS_URL"
+        default="http://localhost/jwks.json",
+        validation_alias=AliasChoices("auth_jwt_jwks_url", "AUTH_JWT_JWKS_URL"),
     )
     auth_jwt_algorithms: str = "RS256"
     auth_clock_skew_seconds: int = Field(default=30, ge=0, le=300)
@@ -205,32 +219,67 @@ class Settings(BaseSettings):
     invitation_token_bytes: int = Field(default=32, ge=32, le=128)
     audit_log_enabled: bool = True
     audit_log_strict: bool = False
-    background_jobs_enabled: bool = Field(default=True, validation_alias="BACKGROUND_JOBS_ENABLED")
-    job_broker_url: str = Field(default="redis://redis:6379/0", validation_alias="JOB_BROKER_URL")
+    background_jobs_enabled: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("background_jobs_enabled", "BACKGROUND_JOBS_ENABLED"),
+    )
+    job_broker_url: str = Field(
+        default="redis://redis:6379/0",
+        validation_alias=AliasChoices("job_broker_url", "JOB_BROKER_URL"),
+    )
     job_result_backend_url: str = Field(
-        default="redis://redis:6379/1", validation_alias="JOB_RESULT_BACKEND_URL"
+        default="redis://redis:6379/1",
+        validation_alias=AliasChoices("job_result_backend_url", "JOB_RESULT_BACKEND_URL"),
     )
     document_processing_queue: str = Field(
-        default="document-processing", validation_alias="DOCUMENT_PROCESSING_QUEUE"
+        default="document-processing",
+        validation_alias=AliasChoices("document_processing_queue", "DOCUMENT_PROCESSING_QUEUE"),
     )
     document_processing_max_retries: int = Field(
-        default=3, ge=0, validation_alias="DOCUMENT_PROCESSING_MAX_RETRIES"
+        default=3,
+        ge=0,
+        validation_alias=AliasChoices(
+            "document_processing_max_retries", "DOCUMENT_PROCESSING_MAX_RETRIES"
+        ),
     )
     document_processing_retry_base_seconds: int = Field(
-        default=5, ge=1, validation_alias="DOCUMENT_PROCESSING_RETRY_BASE_SECONDS"
+        default=5,
+        ge=1,
+        validation_alias=AliasChoices(
+            "document_processing_retry_base_seconds", "DOCUMENT_PROCESSING_RETRY_BASE_SECONDS"
+        ),
     )
     document_processing_task_timeout_seconds: float = Field(
-        default=900.0, ge=1, validation_alias="DOCUMENT_PROCESSING_TASK_TIMEOUT_SECONDS"
+        default=900.0,
+        ge=1,
+        validation_alias=AliasChoices(
+            "document_processing_task_timeout_seconds",
+            "DOCUMENT_PROCESSING_TASK_TIMEOUT_SECONDS",
+        ),
     )
     document_processing_soft_timeout_seconds: float = Field(
-        default=840.0, ge=1, validation_alias="DOCUMENT_PROCESSING_SOFT_TIMEOUT_SECONDS"
+        default=840.0,
+        ge=1,
+        validation_alias=AliasChoices(
+            "document_processing_soft_timeout_seconds",
+            "DOCUMENT_PROCESSING_SOFT_TIMEOUT_SECONDS",
+        ),
     )
-    worker_concurrency: int = Field(default=2, ge=1, validation_alias="WORKER_CONCURRENCY")
+    worker_concurrency: int = Field(
+        default=2,
+        ge=1,
+        validation_alias=AliasChoices("worker_concurrency", "WORKER_CONCURRENCY"),
+    )
     job_status_retention_seconds: int = Field(
-        default=86400, ge=60, validation_alias="JOB_STATUS_RETENTION_SECONDS"
+        default=86400,
+        ge=60,
+        validation_alias=AliasChoices(
+            "job_status_retention_seconds", "JOB_STATUS_RETENTION_SECONDS"
+        ),
     )
     failure_injection_enabled: bool = Field(
-        default=False, validation_alias="FAILURE_INJECTION_ENABLED"
+        default=False,
+        validation_alias=AliasChoices("failure_injection_enabled", "FAILURE_INJECTION_ENABLED"),
     )
 
     @model_validator(mode="after")

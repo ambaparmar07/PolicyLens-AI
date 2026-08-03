@@ -8,7 +8,6 @@ from app.core.exceptions import (
     ApplicationError,
     DocumentNotFoundError,
     DuplicateDocumentChecksumError,
-    IndexCleanupFailedError,
     WorkspaceDocumentMismatchError,
     WorkspaceNotFoundError,
 )

@@ -118,7 +118,11 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["connector_id"], ["connectors.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("ix_connector_sync_jobs_connector_id", "connector_sync_jobs", ["connector_id"])
+    op.create_index(
+        "ix_connector_sync_jobs_connector_id",
+        "connector_sync_jobs",
+        ["connector_id"],
+    )
 
     # 3. Agent Sessions & Messages
     op.create_table(
@@ -320,13 +324,24 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_index("ix_prompt_templates_workspace_id", table_name="prompt_templates")
-    op.drop_index("ix_kg_entity_relationships_workspace_id", table_name="kg_entity_relationships")
-    op.drop_index("ix_kg_entity_relationships_target_entity_id", table_name="kg_entity_relationships")
-    op.drop_index("ix_kg_entity_relationships_source_entity_id", table_name="kg_entity_relationships")
+    op.drop_index(
+        "ix_kg_entity_relationships_workspace_id", table_name="kg_entity_relationships"
+    )
+    op.drop_index(
+        "ix_kg_entity_relationships_target_entity_id",
+        table_name="kg_entity_relationships",
+    )
+    op.drop_index(
+        "ix_kg_entity_relationships_source_entity_id",
+        table_name="kg_entity_relationships",
+    )
     op.drop_index("ix_kg_entity_mentions_workspace_id", table_name="kg_entity_mentions")
     op.drop_index("ix_kg_entity_mentions_entity_id", table_name="kg_entity_mentions")
     op.drop_index("ix_kg_entity_mentions_document_id", table_name="kg_entity_mentions")
-    op.drop_index("ix_document_processing_jobs_created_by_user_id", table_name="document_processing_jobs")
+    op.drop_index(
+        "ix_document_processing_jobs_created_by_user_id",
+        table_name="document_processing_jobs",
+    )
 
     op.drop_table("extracted_tables")
     op.drop_table("document_images")
