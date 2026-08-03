@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "apps" / "api"))
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Benchmark reranker models and cross-encoders.")
-    args = parser.parse_args()
+    parser.parse_args()
 
     print("[RERANKER BENCHMARK] Benchmarking hybrid retrieval reranking...")
     print(

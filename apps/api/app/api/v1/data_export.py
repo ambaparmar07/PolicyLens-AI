@@ -1,7 +1,8 @@
 import csv
 import io
 import json
-from typing import Annotated, AsyncGenerator
+from collections.abc import AsyncGenerator
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -10,7 +11,7 @@ from sqlalchemy import select
 
 from app.api.dependencies import DatabaseSession
 from app.auth.dependencies import authorize_workspace_route
-from app.models.audit import AuditLog
+from app.models.identity import AuditEvent
 from app.models.retrieval_analytics import SearchQueryLog
 
 router = APIRouter(
@@ -26,9 +27,9 @@ async def export_audit_logs(
     format: Annotated[str, Query()] = "csv",
 ) -> StreamingResponse:
     result = await session.execute(
-        select(AuditLog)
-        .where(AuditLog.workspace_id == workspace_id)
-        .order_by(AuditLog.created_at.desc())
+        select(AuditEvent)
+        .where(AuditEvent.workspace_id == workspace_id)
+        .order_by(AuditEvent.created_at.desc())
     )
     logs = list(result.scalars())
 
@@ -62,7 +63,9 @@ async def export_audit_logs(
     async def csv_generator() -> AsyncGenerator[str, None]:
         output = io.StringIO()
         writer = csv.writer(output)
-        writer.writerow(["id", "action", "resource_type", "resource_id", "actor_user_id", "created_at"])
+        writer.writerow(
+            ["id", "action", "resource_type", "resource_id", "actor_user_id", "created_at"]
+        )
         yield output.getvalue()
         output.seek(0)
         output.truncate(0)
@@ -105,7 +108,17 @@ async def export_analytics(
     async def csv_generator() -> AsyncGenerator[str, None]:
         output = io.StringIO()
         writer = csv.writer(output)
-        writer.writerow(["id", "query_text", "latency_ms", "retrieved_chunks_count", "embedding_model", "llm_model", "created_at"])
+        writer.writerow(
+            [
+                "id",
+                "query_text",
+                "latency_ms",
+                "retrieved_chunks_count",
+                "embedding_model",
+                "llm_model",
+                "created_at",
+            ]
+        )
         yield output.getvalue()
         output.seek(0)
         output.truncate(0)

@@ -150,9 +150,7 @@ class EvaluationRunner:
                         ["*"]
                         if example.metadata.get("use_all_documents")
                         else list(
-                            example.metadata.get(
-                                "document_scope", example.expected_document_titles
-                            )
+                            example.metadata.get("document_scope", example.expected_document_titles)
                         )
                     ),
                     example.answerable is not False,
@@ -197,33 +195,24 @@ class EvaluationRunner:
                 }
                 regression_kind = str(example.metadata.get("regression_kind", ""))
                 if regression_kind == "false_conflict":
-                    values["false_conflict_rate"] = float(
-                        response.status == "conflicting_evidence"
-                    )
+                    values["false_conflict_rate"] = float(response.status == "conflicting_evidence")
                 if example.expected_status == "conflicting_evidence":
                     values["true_conflict_detection_accuracy"] = float(status_ok)
                 if regression_kind == "unsupported_populated_workspace":
-                    values["unsupported_populated_workspace_refusal_accuracy"] = float(
-                        refusal_ok
-                    )
+                    values["unsupported_populated_workspace_refusal_accuracy"] = float(refusal_ok)
                 if regression_kind == "compound":
                     values["compound_answer_completeness"] = required
                     values["required_answer_part_coverage"] = required
-                expected_documents = [
-                    item.casefold() for item in example.expected_document_titles
-                ]
+                expected_documents = [item.casefold() for item in example.expected_document_titles]
                 irrelevant_citations = sum(
                     bool(expected_documents)
                     and not any(
-                        title in item.document_title.casefold()
-                        for title in expected_documents
+                        title in item.document_title.casefold() for title in expected_documents
                     )
                     for item in response.citations
                 )
                 values["irrelevant_citation_rate"] = (
-                    irrelevant_citations / len(response.citations)
-                    if response.citations
-                    else 0.0
+                    irrelevant_citations / len(response.citations) if response.citations else 0.0
                 )
                 failures = []
                 if not status_ok:
@@ -267,18 +256,14 @@ class EvaluationRunner:
             "answers.unsupported_populated_workspace_refusal_accuracy": mean(
                 collected["unsupported_populated_workspace_refusal_accuracy"]
             ),
-            "answers.compound_answer_completeness": mean(
-                collected["compound_answer_completeness"]
-            ),
+            "answers.compound_answer_completeness": mean(collected["compound_answer_completeness"]),
             "answers.required_answer_part_coverage": mean(
                 collected["required_answer_part_coverage"]
             ),
             "citations.validity": mean(collected["citation_validity"]),
             "citations.claim_coverage": mean(collected["claim_citation_coverage"]),
             "citations.unknown_citation_rate": mean(collected["unknown_citation_rate"]),
-            "citations.irrelevant_citation_rate": mean(
-                collected["irrelevant_citation_rate"]
-            ),
+            "citations.irrelevant_citation_rate": mean(collected["irrelevant_citation_rate"]),
             "latency.answer_p95_ms": percentile(latencies, 0.95),
         }
         return outcomes, metrics

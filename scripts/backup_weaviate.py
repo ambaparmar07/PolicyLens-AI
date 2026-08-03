@@ -1,7 +1,6 @@
 import argparse
 import sys
 from datetime import UTC, datetime
-from pathlib import Path
 
 
 def main() -> int:

@@ -51,9 +51,7 @@ def enum_column(enum_type: type[StrEnum], name: str) -> Enum:
 
 class User(TimestampMixin, Base):
     __tablename__ = "users"
-    __table_args__ = (
-        CheckConstraint("email = lower(email)", name="email_normalized"),
-    )
+    __table_args__ = (CheckConstraint("email = lower(email)", name="email_normalized"),)
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     external_subject: Mapped[str] = mapped_column(

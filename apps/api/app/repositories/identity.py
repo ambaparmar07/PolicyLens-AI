@@ -21,9 +21,7 @@ class UserRepository:
         self.session = session
 
     async def get_by_subject(self, subject: str) -> User | None:
-        return await self.session.scalar(
-            select(User).where(User.external_subject == subject)
-        )
+        return await self.session.scalar(select(User).where(User.external_subject == subject))
 
     async def get_by_email(self, email: str) -> User | None:
         return await self.session.scalar(select(User).where(User.email == email))
@@ -61,9 +59,7 @@ class MembershipRepository:
         await self.session.flush()
         return membership
 
-    async def get(
-        self, workspace_id: UUID, user_id: UUID
-    ) -> WorkspaceMembership | None:
+    async def get(self, workspace_id: UUID, user_id: UUID) -> WorkspaceMembership | None:
         return await self.session.scalar(
             select(WorkspaceMembership).where(
                 WorkspaceMembership.workspace_id == workspace_id,
@@ -84,9 +80,7 @@ class MembershipRepository:
             .order_by(Workspace.name)
         )
         if active_only:
-            statement = statement.where(
-                WorkspaceMembership.status == MembershipStatus.ACTIVE
-            )
+            statement = statement.where(WorkspaceMembership.status == MembershipStatus.ACTIVE)
         rows = await self.session.execute(statement)
         return list(rows.tuples())
 
@@ -133,9 +127,7 @@ class InvitationRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def pending_for_email(
-        self, workspace_id: UUID, email: str
-    ) -> WorkspaceInvitation | None:
+    async def pending_for_email(self, workspace_id: UUID, email: str) -> WorkspaceInvitation | None:
         return await self.session.scalar(
             select(WorkspaceInvitation).where(
                 WorkspaceInvitation.workspace_id == workspace_id,
@@ -146,9 +138,7 @@ class InvitationRepository:
 
     async def get_by_token_hash(self, token_hash: str) -> WorkspaceInvitation | None:
         return await self.session.scalar(
-            select(WorkspaceInvitation).where(
-                WorkspaceInvitation.token_hash == token_hash
-            )
+            select(WorkspaceInvitation).where(WorkspaceInvitation.token_hash == token_hash)
         )
 
     async def get_by_id(self, invitation_id: UUID) -> WorkspaceInvitation | None:

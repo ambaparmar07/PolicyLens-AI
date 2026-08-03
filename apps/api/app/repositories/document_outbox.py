@@ -42,7 +42,6 @@ class DocumentOutboxRepository:
         )
         return list(result.scalars())
 
-
     async def mark_published(self, event: DocumentOutboxEvent) -> DocumentOutboxEvent:
         event.status = OutboxStatus.PUBLISHED
         event.published_at = datetime.now(UTC)
@@ -64,4 +63,3 @@ class DocumentOutboxRepository:
             event.status = OutboxStatus.PENDING
         await self._session.flush()
         return event
-

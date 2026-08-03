@@ -75,9 +75,7 @@ def _plan_debug(plan: QuestionPlan, responses: list[RetrievalResponse]) -> dict[
 
 def _best_conflict_sentence(question: str, text: str) -> str:
     requested = extract_attributes(question)
-    sentences = [
-        item.strip() for item in re.split(r"(?<=[.!?])\s+|\n+", text) if item.strip()
-    ]
+    sentences = [item.strip() for item in re.split(r"(?<=[.!?])\s+|\n+", text) if item.strip()]
     aligned = [item for item in sentences if not requested or requested & extract_attributes(item)]
     values = [item for item in aligned if re.search(r"\d", item)]
     return (values or aligned or sentences or [text.strip()])[0]
@@ -155,9 +153,7 @@ class GroundedAnswerService:
                 rewrite_query=rewrite_query,
             )
             timings.retrieval_ms = self._elapsed(retrieval_started)
-            context = EvidenceContextBuilder(self._settings).build(
-                retrieval.supporting_results
-            )
+            context = EvidenceContextBuilder(self._settings).build(retrieval.supporting_results)
             output, generation_ms, validation_ms, repaired = await self._decide_and_generate(
                 normalized_question,
                 retrieval,
@@ -266,9 +262,7 @@ class GroundedAnswerService:
         )
         generation_ms = self._elapsed(generation_started)
         validation_started = time.perf_counter()
-        output, repaired = await self._parse_validate_repair(
-            raw, user_prompt, context, plan=plan
-        )
+        output, repaired = await self._parse_validate_repair(raw, user_prompt, context, plan=plan)
         if output.status is GroundedAnswerStatus.INSUFFICIENT_EVIDENCE:
             output = self._refusal()
         validation_ms = self._elapsed(validation_started)

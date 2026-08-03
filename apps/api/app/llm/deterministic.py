@@ -245,12 +245,7 @@ def _sentence_score(part: QuestionPart, sentence: str, *, context: str = "") -> 
         else 0.0
     )
     return (
-        overlap
-        + attribute_bonus
-        + entity_bonus
-        + requirement_bonus
-        + intent_bonus
-        + header_bonus
+        overlap + attribute_bonus + entity_bonus + requirement_bonus + intent_bonus + header_bonus
     )
 
 

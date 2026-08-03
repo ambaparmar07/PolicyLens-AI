@@ -1,14 +1,13 @@
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 import pytest
 
-from app.core.config import get_settings
 from app.core.exceptions import (
     DocumentProcessingJobNotFoundError,
     InvalidJobStatusForCancelError,
     InvalidJobStatusForRetryError,
-    PermissionDeniedError,
 )
 from app.models.document import DocumentStatus
 from app.models.document_processing_job import (
@@ -16,7 +15,6 @@ from app.models.document_processing_job import (
     JobStatus,
     JobType,
 )
-from app.models.identity import WorkspaceRole
 from app.schemas.document_job import DocumentProcessingJobResponse
 
 
@@ -26,6 +24,7 @@ def _create_mock_job(
     job_status=JobStatus.QUEUED,
     job_id=None,
 ):
+    now = datetime.now(UTC)
     return DocumentProcessingJob(
         id=job_id or uuid4(),
         workspace_id=workspace_id,
@@ -36,6 +35,8 @@ def _create_mock_job(
         progress_percent=0,
         attempt_count=0,
         max_attempts=3,
+        created_at=now,
+        updated_at=now,
     )
 
 

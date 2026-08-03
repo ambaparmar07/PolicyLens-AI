@@ -778,8 +778,10 @@ class InvalidJobStatusForCancelError(ApplicationError):
     def __init__(self, status: str) -> None:
         super().__init__(
             code="invalid_job_status_for_cancel",
-            message=f"Only queued or active processing jobs can be cancelled (current status: {status})",
+            message=(
+                "Only queued or active processing jobs can be cancelled "
+                f"(current status: {status})"
+            ),
             status_code=409,
             details={"current_status": status},
         )
-

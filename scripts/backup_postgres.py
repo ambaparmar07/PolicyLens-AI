@@ -1,6 +1,5 @@
 import argparse
 import os
-import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,7 +16,7 @@ def main() -> int:
     timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     backup_file = out_dir / f"policylens_pg_backup_{timestamp}.sql"
 
-    db_url = os.environ.get("DATABASE_URL", "postgresql://policylens:policylens_secret@localhost:5432/policylens_db")
+    os.environ.get("DATABASE_URL", "postgresql://policylens:policylens_secret@localhost:5432/policylens_db")
 
     print(f"[BACKUP] Dumping PostgreSQL database to {backup_file}...")
     try:

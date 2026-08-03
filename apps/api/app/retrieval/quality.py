@@ -37,8 +37,25 @@ CONFLICT_STOP_WORDS = {
 
 TERM = re.compile(r"[A-Za-z][A-Za-z0-9'-]{1,}")
 RELEVANCE_STOP_WORDS = {
-    "a", "an", "and", "are", "company", "do", "does", "employees", "for",
-    "how", "is", "many", "much", "of", "provided", "the", "to", "what", "when",
+    "a",
+    "an",
+    "and",
+    "are",
+    "company",
+    "do",
+    "does",
+    "employees",
+    "for",
+    "how",
+    "is",
+    "many",
+    "much",
+    "of",
+    "provided",
+    "the",
+    "to",
+    "what",
+    "when",
 }
 
 
@@ -156,8 +173,8 @@ def assess_relevance(query: str, candidate: RetrievedChunk) -> RelevanceAssessme
     coverage = len(query_terms & passage_terms) / max(len(query_terms), 1)
     answer_type = expected_answer_type(query)
     compatible = _answer_type_compatible(answer_type, candidate.text)
-    entity_compatible = not query_entities or not passage_entities or bool(
-        query_entities & passage_entities
+    entity_compatible = (
+        not query_entities or not passage_entities or bool(query_entities & passage_entities)
     )
     if candidate.exact_term_matches:
         classification = RelevanceClass.DIRECTLY_RELEVANT
@@ -303,10 +320,7 @@ def _answer_type_compatible(expected: ExpectedAnswerType, text: str) -> bool:
     if expected is ExpectedAnswerType.CURRENCY_LIMIT:
         return "currency" in _typed_values(text)
     if expected is ExpectedAnswerType.NUMERIC_DURATION:
-        return bool(
-            set(_typed_values(text))
-            & {"minute", "hour", "day", "week", "month", "year"}
-        )
+        return bool(set(_typed_values(text)) & {"minute", "hour", "day", "week", "month", "year"})
     if expected is ExpectedAnswerType.DEADLINE:
         return bool(
             set(_typed_values(text)) & {"minute", "hour", "day", "week", "month"}

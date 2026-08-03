@@ -23,6 +23,11 @@ jobs:
       EVAL_DATASET_PATH: data/evaluation/golden
       EVAL_THRESHOLDS_PATH: config/evaluation_thresholds.yaml
       EVAL_REPORT_DIRECTORY: data/evaluation/reports
+      AUTH_PROVIDER: development
+      AUTH_DEVELOPMENT_ENABLED: "true"
+      AUTH_JWT_ISSUER: http://localhost/issuer
+      AUTH_JWT_AUDIENCE: policylens
+      AUTH_JWT_JWKS_URL: http://localhost/jwks.json
 
     steps:
       - uses: actions/checkout@v4
@@ -81,6 +86,9 @@ jobs:
           npm --prefix apps/web run lint
           npm --prefix apps/web run typecheck
           npm --prefix apps/web run build
+
+      - name: Create evaluation reports directory
+        run: mkdir -p data/evaluation/reports
 
       - name: Deterministic RAG quality gates
         working-directory: apps/api

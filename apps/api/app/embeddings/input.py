@@ -39,6 +39,6 @@ def needs_embedding(
     chunk: DocumentChunk,
     expected_hash: str,
     *,
-    force: bool,
+    force: bool = False,
 ) -> bool:
     return force or chunk.embedding_input_hash != expected_hash or chunk.index_status != "indexed"

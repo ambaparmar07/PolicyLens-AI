@@ -63,7 +63,6 @@ async def upload_document(
     )
 
 
-
 @router.post(
     "",
     response_model=DocumentResponse,

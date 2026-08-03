@@ -39,4 +39,3 @@ celery_app.conf.update(
     task_send_sent_event=True,
     broker_connection_retry_on_startup=True,
 )
-

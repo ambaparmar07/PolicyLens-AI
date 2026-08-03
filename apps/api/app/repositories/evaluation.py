@@ -77,10 +77,7 @@ class EvaluationRepository:
             query = query.where(EvaluationRun.workspace_id.in_(workspace_ids))
             count_query = count_query.where(EvaluationRun.workspace_id.in_(workspace_ids))
         rows = await self._session.execute(
-            query
-            .order_by(EvaluationRun.created_at.desc())
-            .limit(limit)
-            .offset(offset)
+            query.order_by(EvaluationRun.created_at.desc()).limit(limit).offset(offset)
         )
         total = await self._session.scalar(count_query)
         return list(rows.scalars()), total or 0
@@ -90,9 +87,7 @@ class EvaluationRepository:
         if workspace_id is not None:
             query = query.where(EvaluationRun.workspace_id == workspace_id)
         return (
-            await self._session.execute(
-                query.order_by(EvaluationRun.created_at.desc()).limit(1)
-            )
+            await self._session.execute(query.order_by(EvaluationRun.created_at.desc()).limit(1))
         ).scalar_one_or_none()
 
     async def set_baseline(self, record: EvaluationRun) -> None:

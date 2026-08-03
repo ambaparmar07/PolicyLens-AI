@@ -26,9 +26,7 @@ class AuthorizationService:
     def __init__(self, session: AsyncSession) -> None:
         self._memberships = MembershipRepository(session)
 
-    async def require_workspace_member(
-        self, user: User, workspace_id: UUID
-    ) -> WorkspaceMembership:
+    async def require_workspace_member(self, user: User, workspace_id: UUID) -> WorkspaceMembership:
         membership = await self._memberships.get(workspace_id, user.id)
         if membership is None or membership.status in {
             MembershipStatus.INVITED,
@@ -61,18 +59,14 @@ class AuthorizationService:
             raise PermissionDeniedError
         return membership
 
-    async def require_workspace_owner(
-        self, user: User, workspace_id: UUID
-    ) -> WorkspaceMembership:
+    async def require_workspace_owner(self, user: User, workspace_id: UUID) -> WorkspaceMembership:
         membership = await self.require_workspace_member(user, workspace_id)
         if membership.role != WorkspaceRole.OWNER:
             raise PermissionDeniedError
         return membership
 
     @staticmethod
-    def check_resource_workspace(
-        resource_workspace_id: UUID, requested_workspace_id: UUID
-    ) -> None:
+    def check_resource_workspace(resource_workspace_id: UUID, requested_workspace_id: UUID) -> None:
         if resource_workspace_id != requested_workspace_id:
             raise WorkspaceMembershipRequiredError
 

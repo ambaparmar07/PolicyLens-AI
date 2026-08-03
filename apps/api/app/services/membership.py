@@ -55,9 +55,7 @@ def invitation_is_expired(invitation: WorkspaceInvitation) -> bool:
 
 
 MEMBERSHIP_TRANSITIONS: dict[MembershipStatus, frozenset[MembershipStatus]] = {
-    MembershipStatus.INVITED: frozenset(
-        {MembershipStatus.ACTIVE, MembershipStatus.REMOVED}
-    ),
+    MembershipStatus.INVITED: frozenset({MembershipStatus.ACTIVE, MembershipStatus.REMOVED}),
     MembershipStatus.ACTIVE: frozenset(
         {MembershipStatus.ACTIVE, MembershipStatus.SUSPENDED, MembershipStatus.REMOVED}
     ),
@@ -68,9 +66,7 @@ MEMBERSHIP_TRANSITIONS: dict[MembershipStatus, frozenset[MembershipStatus]] = {
 }
 
 
-def validate_membership_transition(
-    current: MembershipStatus, requested: MembershipStatus
-) -> None:
+def validate_membership_transition(current: MembershipStatus, requested: MembershipStatus) -> None:
     if requested not in MEMBERSHIP_TRANSITIONS[current]:
         raise InvalidRoleTransitionError
 
@@ -111,9 +107,7 @@ class MembershipService:
         return [membership_response(item, user) for item, user in rows], total
 
     async def get(self, workspace_id: UUID, membership_id: UUID) -> MembershipResponse:
-        rows, _ = await self._memberships.list_for_workspace(
-            workspace_id, limit=1000, offset=0
-        )
+        rows, _ = await self._memberships.list_for_workspace(workspace_id, limit=1000, offset=0)
         for membership, user in rows:
             if membership.id == membership_id:
                 return membership_response(membership, user)
@@ -145,8 +139,7 @@ class MembershipService:
         ):
             raise PermissionDeniedError
         if target.role == WorkspaceRole.OWNER and (
-            requested_role != WorkspaceRole.OWNER
-            or requested_status != MembershipStatus.ACTIVE
+            requested_role != WorkspaceRole.OWNER or requested_status != MembershipStatus.ACTIVE
         ):
             await self._memberships.lock_workspace_memberships(workspace_id)
             if await self._memberships.active_owner_count(workspace_id) <= 1:
@@ -156,9 +149,7 @@ class MembershipService:
         if requested_status == MembershipStatus.ACTIVE and target.joined_at is None:
             target.joined_at = datetime.now(UTC)
         await self._session.commit()
-        rows, _ = await self._memberships.list_for_workspace(
-            workspace_id, limit=1000, offset=0
-        )
+        rows, _ = await self._memberships.list_for_workspace(workspace_id, limit=1000, offset=0)
         user = next(user for item, user in rows if item.id == target.id)
         return membership_response(target, user)
 
@@ -224,8 +215,7 @@ class InvitationService:
             token_hash=hash_invitation_token(token),
             status=InvitationStatus.PENDING,
             invited_by_user_id=invited_by_user_id,
-            expires_at=datetime.now(UTC)
-            + timedelta(hours=self._settings.invitation_expiry_hours),
+            expires_at=datetime.now(UTC) + timedelta(hours=self._settings.invitation_expiry_hours),
         )
         self._session.add(invitation)
         try:
@@ -235,9 +225,7 @@ class InvitationService:
             raise DuplicateInvitationError from exc
         base = str(self._settings.invitation_base_url)
         acceptance_url = f"{base}?{urlencode({'token': token})}"
-        delivery = await self._delivery.deliver(
-            email=normalized, acceptance_url=acceptance_url
-        )
+        delivery = await self._delivery.deliver(email=normalized, acceptance_url=acceptance_url)
         await self._session.commit()
         return self.to_response(invitation, delivery.acceptance_url)
 
@@ -245,10 +233,7 @@ class InvitationService:
         invitations = await self._invitations.list_for_workspace(workspace_id)
         changed = False
         for invitation in invitations:
-            if (
-                invitation.status == InvitationStatus.PENDING
-                and invitation_is_expired(invitation)
-            ):
+            if invitation.status == InvitationStatus.PENDING and invitation_is_expired(invitation):
                 invitation.status = InvitationStatus.EXPIRED
                 changed = True
         if changed:
@@ -265,18 +250,14 @@ class InvitationService:
         await self._session.commit()
 
     async def accept(self, token: str, user: User) -> WorkspaceMembership:
-        invitation = await self._invitations.get_by_token_hash(
-            hash_invitation_token(token)
-        )
+        invitation = await self._invitations.get_by_token_hash(hash_invitation_token(token))
         if invitation is None:
             raise InvitationNotFoundError
         if invitation.status == InvitationStatus.ACCEPTED:
             raise InvitationAlreadyAcceptedError
         if invitation.status == InvitationStatus.REVOKED:
             raise InvitationRevokedError
-        if invitation.status == InvitationStatus.EXPIRED or invitation_is_expired(
-            invitation
-        ):
+        if invitation.status == InvitationStatus.EXPIRED or invitation_is_expired(invitation):
             invitation.status = InvitationStatus.EXPIRED
             await self._session.commit()
             raise InvitationExpiredError

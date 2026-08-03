@@ -26,7 +26,9 @@ class AgentSession(TimestampMixin, Base):
         nullable=False,
         index=True,
     )
-    agent_type: Mapped[str] = mapped_column(String(100), nullable=False)  # research, compliance, document_analyst
+    agent_type: Mapped[str] = mapped_column(
+        String(100), nullable=False
+    )  # research, compliance, document_analyst
     user_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -51,4 +53,6 @@ class AgentMessage(TimestampMixin, Base):
     )
     role: Mapped[str] = mapped_column(String(50), nullable=False)  # user, assistant, system, tool
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    tool_calls: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, server_default="[]")
+    tool_calls: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, server_default="[]"
+    )

@@ -11,7 +11,6 @@ from app.models.document_processing_job import (
     ACTIVE_JOB_STATUSES,
     DocumentProcessingJob,
 )
-from app.services.audit import AuditService
 
 logger = structlog.get_logger(__name__)
 
@@ -20,7 +19,10 @@ class WorkspaceQuotaExceededError(ApplicationError):
     def __init__(self, resource: str, limit: int, current: int) -> None:
         super().__init__(
             code="workspace_quota_exceeded",
-            message=f"Workspace quota limit exceeded for resource '{resource}' (limit: {limit}, current: {current})",
+            message=(
+                f"Workspace quota limit exceeded for resource '{resource}' "
+                f"(limit: {limit}, current: {current})"
+            ),
             status_code=429,
             details={"resource": resource, "limit": limit, "current": current},
         )

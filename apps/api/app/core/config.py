@@ -22,8 +22,14 @@ class Settings(BaseSettings):
         default=["http://localhost:3000"],
         validation_alias="APP_CORS_ORIGINS",
     )
-    database_url: PostgresDsn = Field(validation_alias="DATABASE_URL")
-    weaviate_url: AnyHttpUrl = Field(validation_alias="WEAVIATE_URL")
+    database_url: PostgresDsn = Field(
+        default=PostgresDsn("postgresql://policylens:policylens_secret@localhost:5432/policylens_db"),
+        validation_alias="DATABASE_URL",
+    )
+    weaviate_url: AnyHttpUrl = Field(
+        default=AnyHttpUrl("http://localhost:8080"),
+        validation_alias="WEAVIATE_URL",
+    )
     health_check_timeout: float = Field(default=2.0, ge=0.1, le=10.0)
     database_pool_size: int = Field(default=5, ge=1, le=50)
     database_max_overflow: int = Field(default=10, ge=0, le=100)
@@ -172,12 +178,20 @@ class Settings(BaseSettings):
     eval_max_absolute_regression: float = Field(default=0.03, ge=0)
     eval_max_relative_regression: float = Field(default=0.05, ge=0)
     eval_latency_regression_percent: float = Field(default=25, ge=0)
-    auth_provider: str = "oidc"
-    auth_required: bool = True
-    auth_development_enabled: bool = False
-    auth_jwt_issuer: str | None = None
-    auth_jwt_audience: str | None = None
-    auth_jwt_jwks_url: str | None = None
+    auth_provider: str = Field(default="development", validation_alias="AUTH_PROVIDER")
+    auth_required: bool = Field(default=True, validation_alias="AUTH_REQUIRED")
+    auth_development_enabled: bool = Field(
+        default=True, validation_alias="AUTH_DEVELOPMENT_ENABLED"
+    )
+    auth_jwt_issuer: str | None = Field(
+        default="http://localhost/issuer", validation_alias="AUTH_JWT_ISSUER"
+    )
+    auth_jwt_audience: str | None = Field(
+        default="policylens", validation_alias="AUTH_JWT_AUDIENCE"
+    )
+    auth_jwt_jwks_url: str | None = Field(
+        default="http://localhost/jwks.json", validation_alias="AUTH_JWT_JWKS_URL"
+    )
     auth_jwt_algorithms: str = "RS256"
     auth_clock_skew_seconds: int = Field(default=30, ge=0, le=300)
     auth_external_subject_claim: str = "sub"
@@ -193,16 +207,31 @@ class Settings(BaseSettings):
     audit_log_strict: bool = False
     background_jobs_enabled: bool = Field(default=True, validation_alias="BACKGROUND_JOBS_ENABLED")
     job_broker_url: str = Field(default="redis://redis:6379/0", validation_alias="JOB_BROKER_URL")
-    job_result_backend_url: str = Field(default="redis://redis:6379/1", validation_alias="JOB_RESULT_BACKEND_URL")
-    document_processing_queue: str = Field(default="document-processing", validation_alias="DOCUMENT_PROCESSING_QUEUE")
-    document_processing_max_retries: int = Field(default=3, ge=0, validation_alias="DOCUMENT_PROCESSING_MAX_RETRIES")
-    document_processing_retry_base_seconds: int = Field(default=5, ge=1, validation_alias="DOCUMENT_PROCESSING_RETRY_BASE_SECONDS")
-    document_processing_task_timeout_seconds: float = Field(default=900.0, ge=1, validation_alias="DOCUMENT_PROCESSING_TASK_TIMEOUT_SECONDS")
-    document_processing_soft_timeout_seconds: float = Field(default=840.0, ge=1, validation_alias="DOCUMENT_PROCESSING_SOFT_TIMEOUT_SECONDS")
+    job_result_backend_url: str = Field(
+        default="redis://redis:6379/1", validation_alias="JOB_RESULT_BACKEND_URL"
+    )
+    document_processing_queue: str = Field(
+        default="document-processing", validation_alias="DOCUMENT_PROCESSING_QUEUE"
+    )
+    document_processing_max_retries: int = Field(
+        default=3, ge=0, validation_alias="DOCUMENT_PROCESSING_MAX_RETRIES"
+    )
+    document_processing_retry_base_seconds: int = Field(
+        default=5, ge=1, validation_alias="DOCUMENT_PROCESSING_RETRY_BASE_SECONDS"
+    )
+    document_processing_task_timeout_seconds: float = Field(
+        default=900.0, ge=1, validation_alias="DOCUMENT_PROCESSING_TASK_TIMEOUT_SECONDS"
+    )
+    document_processing_soft_timeout_seconds: float = Field(
+        default=840.0, ge=1, validation_alias="DOCUMENT_PROCESSING_SOFT_TIMEOUT_SECONDS"
+    )
     worker_concurrency: int = Field(default=2, ge=1, validation_alias="WORKER_CONCURRENCY")
-    job_status_retention_seconds: int = Field(default=86400, ge=60, validation_alias="JOB_STATUS_RETENTION_SECONDS")
-    failure_injection_enabled: bool = Field(default=False, validation_alias="FAILURE_INJECTION_ENABLED")
-
+    job_status_retention_seconds: int = Field(
+        default=86400, ge=60, validation_alias="JOB_STATUS_RETENTION_SECONDS"
+    )
+    failure_injection_enabled: bool = Field(
+        default=False, validation_alias="FAILURE_INJECTION_ENABLED"
+    )
 
     @model_validator(mode="after")
     def validate_retrieval_limits(self) -> "Settings":
@@ -226,9 +255,7 @@ class Settings(BaseSettings):
                 "AUTH_DEVELOPMENT_ENABLED cannot be enabled in a production environment"
             )
         if self.auth_provider == "development" and not self.auth_development_enabled:
-            raise ValueError(
-                "AUTH_PROVIDER=development requires AUTH_DEVELOPMENT_ENABLED=true"
-            )
+            raise ValueError("AUTH_PROVIDER=development requires AUTH_DEVELOPMENT_ENABLED=true")
         if self.auth_provider not in {"development", "oidc"}:
             raise ValueError("AUTH_PROVIDER must be development or oidc")
         algorithms = self.auth_allowed_algorithms

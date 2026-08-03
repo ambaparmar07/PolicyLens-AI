@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.models.mixins import TimestampMixin
@@ -27,8 +27,12 @@ class Connector(TimestampMixin, Base):
         index=True,
     )
     name: Mapped[str] = mapped_column(String(100), nullable=False)
-    connector_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)  # gdrive, s3, confluence, slack, etc.
-    status: Mapped[str] = mapped_column(String(50), nullable=False, default="configured")  # configured, syncing, active, error
+    connector_type: Mapped[str] = mapped_column(
+        String(50), nullable=False, index=True
+    )  # gdrive, s3, confluence, slack, etc.
+    status: Mapped[str] = mapped_column(
+        String(50), nullable=False, default="configured"
+    )  # configured, syncing, active, error
     config_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default="{}")
 
 

@@ -11,7 +11,6 @@ from app.db.base import Base
 from app.models.mixins import TimestampMixin
 
 if TYPE_CHECKING:
-    from app.models.document import Document
     from app.models.workspace import Workspace
 
 

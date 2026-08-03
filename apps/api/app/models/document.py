@@ -38,7 +38,6 @@ class DocumentStatus(StrEnum):
     DELETED = "deleted"
 
 
-
 class Document(TimestampMixin, Base):
     __tablename__ = "documents"
     __table_args__ = (

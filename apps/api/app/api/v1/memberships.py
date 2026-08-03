@@ -31,9 +31,7 @@ async def list_members(
     limit: Annotated[int, Query(ge=1, le=100)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> MembershipListResponse:
-    items, total = await MembershipService(session).list(
-        workspace_id, limit=limit, offset=offset
-    )
+    items, total = await MembershipService(session).list(workspace_id, limit=limit, offset=offset)
     return MembershipListResponse(items=items, total=total, limit=limit, offset=offset)
 
 
@@ -55,9 +53,7 @@ async def update_member(
     session: DatabaseSession,
     access: ManageMembers,
 ) -> MembershipResponse:
-    result = await MembershipService(session).update(
-        workspace_id, membership_id, payload, access
-    )
+    result = await MembershipService(session).update(workspace_id, membership_id, payload, access)
     await AuditService(session, get_settings()).record(
         action="membership.update",
         resource_type="workspace_membership",

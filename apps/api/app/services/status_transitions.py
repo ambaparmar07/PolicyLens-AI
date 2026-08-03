@@ -138,4 +138,3 @@ def validate_job_status_transition(
 ) -> None:
     if current != requested and requested not in ALLOWED_JOB_STATUS_TRANSITIONS[current]:
         raise InvalidDocumentStatusTransitionError(current.value, requested.value)
-

@@ -27,5 +27,9 @@ class GenericCloudConnector(BaseConnector):
         return True
 
     async def sync(self, workspace_id: UUID) -> int:
-        logger.info("connector_sync_completed", connector_id=str(self.connector_id), workspace_id=str(workspace_id))
+        logger.info(
+            "connector_sync_completed",
+            connector_id=str(self.connector_id),
+            workspace_id=str(workspace_id),
+        )
         return 5

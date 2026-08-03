@@ -20,7 +20,7 @@ async def test_upload_creates_document_job_and_outbox_atomically(tmp_path) -> No
 
     # Mock database repositories
     session = AsyncMock()
-    
+
     workspace_repo = AsyncMock()
     workspace_repo.get_by_id.return_value = MagicMock(id=workspace_id)
 
@@ -78,7 +78,9 @@ async def test_upload_creates_document_job_and_outbox_atomically(tmp_path) -> No
     with (
         patch("app.services.document_upload.WorkspaceRepository", return_value=workspace_repo),
         patch("app.services.document_upload.DocumentRepository", return_value=document_repo),
-        patch("app.services.document_upload.DocumentProcessingJobRepository", return_value=job_repo),
+        patch(
+            "app.services.document_upload.DocumentProcessingJobRepository", return_value=job_repo
+        ),
         patch("app.services.document_upload.DocumentOutboxRepository", return_value=outbox_repo),
         patch("app.services.document_upload.OutboxDispatcher") as dispatcher_cls,
     ):
@@ -103,15 +105,20 @@ async def test_upload_creates_document_job_and_outbox_atomically(tmp_path) -> No
 
         # Verify Job record was created with QUEUED status
         job_repo.create.assert_called_once()
-        job_args = job_repo.create.call_args[0]
+        job_args = job_repo.create.call_args[0][0]
         assert job_args["status"] == JobStatus.QUEUED
         assert job_args["job_type"] == JobType.PROCESS_AND_INDEX
 
         # Verify Outbox event was created with identifiers only
         outbox_repo.create.assert_called_once()
-        outbox_kwargs = outbox_repo.create.call_kwargs
+        outbox_kwargs = outbox_repo.create.call_args.kwargs
         payload = outbox_kwargs["payload_json"]
-        assert set(payload.keys()) == {"workspace_id", "document_id", "job_id", "processing_version"}
+        assert set(payload.keys()) == {
+            "workspace_id",
+            "document_id",
+            "job_id",
+            "processing_version",
+        }
         assert "text" not in payload
         assert "content" not in payload
 

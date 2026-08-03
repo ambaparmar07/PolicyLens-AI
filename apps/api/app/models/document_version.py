@@ -12,8 +12,6 @@ from app.models.mixins import TimestampMixin
 
 if TYPE_CHECKING:
     from app.models.document import Document
-    from app.models.document_processing_job import DocumentProcessingJob
-    from app.models.identity import User
     from app.models.workspace import Workspace
 
 

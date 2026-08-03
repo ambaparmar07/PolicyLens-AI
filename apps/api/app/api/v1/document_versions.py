@@ -1,14 +1,14 @@
-from typing import Annotated, Any
+from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 
 from app.api.dependencies import DatabaseSession
 from app.auth.dependencies import CurrentUser, authorize_workspace_route
 from app.core.config import get_settings
 from app.core.exceptions import DocumentNotFoundError
-from app.models.document import Document, DocumentStatus
+from app.models.document import DocumentStatus
 from app.models.document_processing_job import JobStatus, JobType
 from app.models.document_version import DocumentVersion
 from app.repositories.document import DocumentRepository

@@ -54,10 +54,7 @@ async def run(args: argparse.Namespace) -> int:
                 await request(
                     client,
                     "DELETE",
-                    (
-                        f"/api/v1/workspaces/{workspace['id']}/documents/"
-                        f"{document['id']}"
-                    ),
+                    (f"/api/v1/workspaces/{workspace['id']}/documents/{document['id']}"),
                 )
         if workspace is None:
             workspace = await request(

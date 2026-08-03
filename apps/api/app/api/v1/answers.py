@@ -74,9 +74,7 @@ async def debug_answer(
     values["include_debug"] = True
     service = _service(session)
     try:
-        return await service.answer(
-            workspace_id, **values, created_by_user_id=user.id
-        )
+        return await service.answer(workspace_id, **values, created_by_user_id=user.id)
     finally:
         await service.close()
 

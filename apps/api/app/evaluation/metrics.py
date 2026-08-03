@@ -61,10 +61,7 @@ def substring_coverage(text: str, expected: Sequence[str]) -> float:
     text_tokens = {token.casefold() for token in TOKEN_PATTERN.findall(text)}
     matched = sum(
         item.casefold() in lowered
-        or {
-            token.casefold()
-            for token in TOKEN_PATTERN.findall(item)
-        }.issubset(text_tokens)
+        or {token.casefold() for token in TOKEN_PATTERN.findall(item)}.issubset(text_tokens)
         for item in expected
     )
     return matched / len(expected)

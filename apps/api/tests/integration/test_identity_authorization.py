@@ -127,9 +127,7 @@ async def test_identity_membership_invitation_and_authorization_flow(
         headers=auth("dev-owner"),
         json={"email": "member@example.com", "role": "member"},
     )
-    member_token = parse_qs(
-        urlparse(member_invitation.json()["acceptance_url"]).query
-    )["token"][0]
+    member_token = parse_qs(urlparse(member_invitation.json()["acceptance_url"]).query)["token"][0]
     assert (
         await client.post(
             "/api/v1/invitations/accept",
@@ -201,9 +199,7 @@ async def test_identity_membership_invitation_and_authorization_flow(
     )
     assert suspended.status_code == 200
     assert (
-        await client.get(
-            f"/api/v1/workspaces/{workspace_id}", headers=auth("dev-viewer")
-        )
+        await client.get(f"/api/v1/workspaces/{workspace_id}", headers=auth("dev-viewer"))
     ).status_code == 403
     assert (
         await client.patch(

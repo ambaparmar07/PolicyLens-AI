@@ -10,7 +10,6 @@ from app.schemas.document import DocumentResponse
 
 
 class DocumentChunkResponse(BaseModel):
-
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -33,10 +32,6 @@ class DocumentChunkListResponse(BaseModel):
     offset: int
 
 
-from app.models.document import DocumentStatus
-from app.models.document_processing_job import JobStatus
-
-
 class DocumentUploadResponse(DocumentResponse):
     document_id: UUID
     job_id: UUID
@@ -51,4 +46,3 @@ class DocumentProcessingResponse(DocumentResponse):
 
 class DocumentReprocessResponse(DocumentResponse):
     pass
-

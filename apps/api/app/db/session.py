@@ -25,6 +25,7 @@ AsyncSessionFactory = async_sessionmaker(
     expire_on_commit=False,
     autoflush=False,
 )
+async_session_factory = AsyncSessionFactory
 
 
 async def get_db_session() -> AsyncIterator[AsyncSession]:

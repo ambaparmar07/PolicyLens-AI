@@ -7,10 +7,6 @@ from sqlalchemy import func, select
 from app.api.dependencies import DatabaseSession
 from app.auth.dependencies import authorize_workspace_route
 from app.models.document import Document, DocumentStatus
-from app.models.document_processing_job import (
-    DocumentProcessingJob,
-    JobStatus,
-)
 from app.models.retrieval_analytics import AnswerFeedbackLog, SearchQueryLog
 
 router = APIRouter(
@@ -34,7 +30,9 @@ async def get_usage_analytics(
         )
     )
     avg_latency = await session.scalar(
-        select(func.avg(SearchQueryLog.latency_ms)).where(SearchQueryLog.workspace_id == workspace_id)
+        select(func.avg(SearchQueryLog.latency_ms)).where(
+            SearchQueryLog.workspace_id == workspace_id
+        )
     )
     feedback_positive = await session.scalar(
         select(func.count()).where(

@@ -184,10 +184,7 @@ async def test_deterministic_provider_generates_cited_structured_answer() -> Non
 
 def test_question_analysis_and_compound_decomposition() -> None:
     assert expected_answer_type("What is the policy code?") is ExpectedAnswerType.IDENTIFIER
-    assert (
-        expected_answer_type("When must expenses be submitted?")
-        is ExpectedAnswerType.DEADLINE
-    )
+    assert expected_answer_type("When must expenses be submitted?") is ExpectedAnswerType.DEADLINE
     assert (
         expected_answer_type("When is a receipt required for travel expenses?")
         is ExpectedAnswerType.BOOLEAN_WITH_CONDITIONS
@@ -223,9 +220,11 @@ async def test_deterministic_provider_generates_complete_multi_claim_answer() ->
     assert "INR 7,500" in output.answer
     assert "INR 10,500" in output.answer
     assert len(output.claims) == 2
-    assert AnswerCompletenessValidator().validate(
-        output, DeterministicQuestionDecomposer().decompose(question)
-    ).valid
+    assert (
+        AnswerCompletenessValidator()
+        .validate(output, DeterministicQuestionDecomposer().decompose(question))
+        .valid
+    )
 
 
 @pytest.mark.asyncio
@@ -254,9 +253,11 @@ async def test_shared_evidence_sentence_renders_once_but_covers_both_parts() -> 
         "hotel_limit:standard_city",
         "hotel_limit:high_cost_city",
     }
-    assert AnswerCompletenessValidator().validate(
-        output, DeterministicQuestionDecomposer().decompose(question)
-    ).valid
+    assert (
+        AnswerCompletenessValidator()
+        .validate(output, DeterministicQuestionDecomposer().decompose(question))
+        .valid
+    )
 
 
 @pytest.mark.asyncio
@@ -300,16 +301,17 @@ async def test_deterministic_provider_keeps_compound_policy_fields_distinct() ->
     assert "5 unused days" in output.answer
     assert len(output.claims) == 2
     assert len({claim.text for claim in output.claims}) == 2
-    assert AnswerCompletenessValidator().validate(
-        output, DeterministicQuestionDecomposer().decompose(question)
-    ).valid
+    assert (
+        AnswerCompletenessValidator()
+        .validate(output, DeterministicQuestionDecomposer().decompose(question))
+        .valid
+    )
 
 
 @pytest.mark.asyncio
 async def test_deterministic_provider_uses_section_context_for_model_identifier() -> None:
     equipment = chunk(
-        "Section 6.1 Laptop models\n\n"
-        "Engineering employees receive model LT-440-PRO."
+        "Section 6.1 Laptop models\n\nEngineering employees receive model LT-440-PRO."
     )
     equipment.document_title = "Equipment Policy"
     context = EvidenceContextBuilder(settings()).build([equipment])

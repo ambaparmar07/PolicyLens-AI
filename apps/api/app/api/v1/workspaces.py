@@ -52,9 +52,7 @@ async def list_workspaces(
     limit: PaginationLimit = 20,
     offset: PaginationOffset = 0,
 ) -> WorkspaceListResponse:
-    items, total = await WorkspaceService(session).list(
-        user.id, limit=limit, offset=offset
-    )
+    items, total = await WorkspaceService(session).list(user.id, limit=limit, offset=offset)
     return WorkspaceListResponse(items=items, total=total, limit=limit, offset=offset)
 
 
@@ -62,9 +60,7 @@ async def list_workspaces(
 async def get_workspace(
     workspace_id: UUID,
     session: DatabaseSession,
-    _access: Annotated[
-        object, Depends(require_workspace_permission(Permission.WORKSPACE_READ))
-    ],
+    _access: Annotated[object, Depends(require_workspace_permission(Permission.WORKSPACE_READ))],
 ) -> WorkspaceResponse:
     workspace = await WorkspaceService(session).get(workspace_id)
     return WorkspaceResponse.model_validate(workspace)
@@ -75,9 +71,7 @@ async def update_workspace(
     workspace_id: UUID,
     payload: WorkspaceUpdate,
     session: DatabaseSession,
-    _access: Annotated[
-        object, Depends(require_workspace_permission(Permission.WORKSPACE_UPDATE))
-    ],
+    _access: Annotated[object, Depends(require_workspace_permission(Permission.WORKSPACE_UPDATE))],
 ) -> WorkspaceResponse:
     workspace = await WorkspaceService(session).update(workspace_id, payload)
     return WorkspaceResponse.model_validate(workspace)
@@ -87,9 +81,7 @@ async def update_workspace(
 async def delete_workspace(
     workspace_id: UUID,
     session: DatabaseSession,
-    _access: Annotated[
-        object, Depends(require_workspace_permission(Permission.WORKSPACE_DELETE))
-    ],
+    _access: Annotated[object, Depends(require_workspace_permission(Permission.WORKSPACE_DELETE))],
 ) -> Response:
     vectors = create_weaviate_repository(get_settings())
     try:

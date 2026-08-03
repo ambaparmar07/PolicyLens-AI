@@ -33,7 +33,6 @@ class HealthService:
             version=self._settings.version,
         )
 
-
     async def _check_postgresql(self) -> ServiceStatus:
         try:
             async with asyncio.timeout(self._settings.health_check_timeout):
@@ -63,6 +62,7 @@ class HealthService:
             return ServiceStatus.HEALTHY
         try:
             import redis.asyncio as aioredis
+
             async with asyncio.timeout(self._settings.health_check_timeout):
                 client = aioredis.from_url(self._settings.job_broker_url)
                 try:
@@ -80,6 +80,7 @@ class HealthService:
             return ServiceStatus.HEALTHY
         try:
             from app.worker.celery_app import celery_app
+
             async with asyncio.timeout(self._settings.health_check_timeout):
                 pings = await asyncio.to_thread(celery_app.control.inspect().ping)
                 if pings:
@@ -88,4 +89,3 @@ class HealthService:
         except Exception as exception:
             logger.warning("worker_health_check_failed", reason=type(exception).__name__)
             return ServiceStatus.UNAVAILABLE
-

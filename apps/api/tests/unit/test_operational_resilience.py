@@ -6,8 +6,7 @@ import pytest
 
 from app.core.config import get_settings
 from app.models.document import DocumentStatus
-from app.models.document_dead_letter import DocumentDeadLetter
-from app.models.document_processing_job import JobStatus, JobType
+from app.models.document_processing_job import JobStatus
 from app.services.cleanup import CleanupService
 from app.services.job_recovery import JobRecoveryService
 

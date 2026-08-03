@@ -132,9 +132,7 @@ async def get_evaluation_baseline(
     await AuthorizationService(session).require_permission(
         user, workspace_id, Permission.EVALUATION_READ
     )
-    return EvaluationRunResponse.model_validate(
-        await _service(session).baseline(workspace_id)
-    )
+    return EvaluationRunResponse.model_validate(await _service(session).baseline(workspace_id))
 
 
 @router.post("/runs/{run_id}/set-baseline", response_model=EvaluationRunResponse)

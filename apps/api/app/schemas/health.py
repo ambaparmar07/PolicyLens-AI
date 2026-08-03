@@ -16,4 +16,3 @@ class HealthResponse(BaseModel):
     redis: ServiceStatus = ServiceStatus.UNAVAILABLE
     worker: ServiceStatus = ServiceStatus.UNAVAILABLE
     version: str
-

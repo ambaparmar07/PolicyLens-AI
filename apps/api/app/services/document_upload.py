@@ -16,7 +16,6 @@ from app.core.exceptions import (
     UnsupportedFileTypeError,
 )
 from app.models.document import Document, DocumentStatus
-from app.models.document_outbox import DocumentOutboxEvent
 from app.models.document_processing_job import DocumentProcessingJob, JobStatus, JobType
 from app.repositories.document import DocumentRepository
 from app.repositories.document_outbox import DocumentOutboxRepository

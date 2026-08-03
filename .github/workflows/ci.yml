@@ -7,8 +7,8 @@ on:
     branches: [ main ]
 
 jobs:
-  lint-and-test:
-    name: Lint, Typecheck & Pytest
+  lint-and-test-api:
+    name: Lint & Pytest (API)
     runs-on: ubuntu-latest
 
     services:
@@ -37,13 +37,14 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: apps/api/requirements.lock
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ruff mypy pytest pytest-asyncio alembic structlog httpx pydantic sqlalchemy redis celery
+          pip install -r apps/api/requirements.lock
 
       - name: Run Ruff Linter
         run: python -m ruff check apps/api
@@ -57,7 +58,40 @@ jobs:
           JOB_BROKER_URL: redis://localhost:6379/0
           ENVIRONMENT: test
           AUTH_REQUIRED: "false"
+          AUTH_PROVIDER: "development"
+          AUTH_DEVELOPMENT_ENABLED: "true"
+          AUTH_JWT_ISSUER: "http://localhost/issuer"
+          AUTH_JWT_AUDIENCE: "policylens"
+          AUTH_JWT_JWKS_URL: "http://localhost/jwks.json"
         run: python -m pytest apps/api
+
+  lint-and-test-web:
+    name: Lint & Build (Web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install Web Dependencies
+        run: npm ci --prefix apps/web
+
+      - name: Lint Web
+        run: npm --prefix apps/web run lint
+
+      - name: Typecheck Web
+        run: npm --prefix apps/web run typecheck
+
+      - name: Unit Test Web
+        run: npm --prefix apps/web run test
+
+      - name: Build Web Production
+        run: npm --prefix apps/web run build
 
   security-scan:
     name: DevSecOps Vulnerability Scan
@@ -74,7 +108,7 @@ jobs:
 
   build-and-push:
     name: Build & Push Docker Images
-    needs: [lint-and-test, security-scan]
+    needs: [lint-and-test-api, lint-and-test-web, security-scan]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
@@ -82,3 +116,6 @@ jobs:
 
       - name: Build API Docker Image
         run: docker build -t policylens-api:latest -f apps/api/Dockerfile .
+
+      - name: Build Web Docker Image
+        run: docker build -t policylens-web:latest -f apps/web/Dockerfile .

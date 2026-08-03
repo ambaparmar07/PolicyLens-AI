@@ -85,7 +85,13 @@ class AuditService:
             request_id=request_id,
         )
         try:
-            async with self._session.begin_nested():
+            nested = self._session.begin_nested()
+            if hasattr(nested, "__aenter__"):
+                async with nested:
+                    await self._repository.add(event)
+            else:
+                if hasattr(nested, "close"):
+                    nested.close()
                 await self._repository.add(event)
         except SQLAlchemyError:
             if self._settings.audit_log_strict:

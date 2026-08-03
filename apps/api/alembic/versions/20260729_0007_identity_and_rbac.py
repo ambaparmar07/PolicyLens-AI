@@ -24,15 +24,9 @@ def enum(name: str, *values: str) -> postgresql.ENUM:
 
 user_status = enum("user_status", "active", "suspended", "deleted")
 workspace_role = enum("workspace_role", "owner", "admin", "member", "viewer")
-membership_status = enum(
-    "membership_status", "invited", "active", "suspended", "removed"
-)
-invitation_status = enum(
-    "invitation_status", "pending", "accepted", "revoked", "expired"
-)
-invitation_role = enum(
-    "workspace_invitation_role", "owner", "admin", "member", "viewer"
-)
+membership_status = enum("membership_status", "invited", "active", "suspended", "removed")
+invitation_status = enum("invitation_status", "pending", "accepted", "revoked", "expired")
+invitation_role = enum("workspace_invitation_role", "owner", "admin", "member", "viewer")
 
 
 def upgrade() -> None:
@@ -84,9 +78,7 @@ def upgrade() -> None:
         sa.Column("workspace_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("user_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("role", workspace_role, nullable=False),
-        sa.Column(
-            "status", membership_status, nullable=False, server_default="active"
-        ),
+        sa.Column("status", membership_status, nullable=False, server_default="active"),
         sa.Column("invited_by_user_id", postgresql.UUID(as_uuid=True)),
         sa.Column("joined_at", sa.DateTime(timezone=True)),
         sa.Column(
@@ -101,13 +93,9 @@ def upgrade() -> None:
             nullable=False,
             server_default=sa.func.now(),
         ),
-        sa.ForeignKeyConstraint(
-            ["workspace_id"], ["workspaces.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["workspace_id"], ["workspaces.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(
-            ["invited_by_user_id"], ["users.id"], ondelete="SET NULL"
-        ),
+        sa.ForeignKeyConstraint(["invited_by_user_id"], ["users.id"], ondelete="SET NULL"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
@@ -130,9 +118,7 @@ def upgrade() -> None:
         sa.Column("email", sa.String(320), nullable=False),
         sa.Column("role", invitation_role, nullable=False),
         sa.Column("token_hash", sa.String(64), nullable=False),
-        sa.Column(
-            "status", invitation_status, nullable=False, server_default="pending"
-        ),
+        sa.Column("status", invitation_status, nullable=False, server_default="pending"),
         sa.Column("invited_by_user_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("accepted_at", sa.DateTime(timezone=True)),
@@ -149,12 +135,8 @@ def upgrade() -> None:
             server_default=sa.func.now(),
         ),
         sa.CheckConstraint("email = lower(email)", name="email_normalized"),
-        sa.ForeignKeyConstraint(
-            ["workspace_id"], ["workspaces.id"], ondelete="CASCADE"
-        ),
-        sa.ForeignKeyConstraint(
-            ["invited_by_user_id"], ["users.id"], ondelete="RESTRICT"
-        ),
+        sa.ForeignKeyConstraint(["workspace_id"], ["workspaces.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(["invited_by_user_id"], ["users.id"], ondelete="RESTRICT"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("token_hash"),
     )
@@ -194,12 +176,8 @@ def upgrade() -> None:
             nullable=False,
             server_default=sa.func.now(),
         ),
-        sa.ForeignKeyConstraint(
-            ["workspace_id"], ["workspaces.id"], ondelete="SET NULL"
-        ),
-        sa.ForeignKeyConstraint(
-            ["actor_user_id"], ["users.id"], ondelete="SET NULL"
-        ),
+        sa.ForeignKeyConstraint(["workspace_id"], ["workspaces.id"], ondelete="SET NULL"),
+        sa.ForeignKeyConstraint(["actor_user_id"], ["users.id"], ondelete="SET NULL"),
         sa.PrimaryKeyConstraint("id"),
     )
     for column in (
@@ -225,9 +203,7 @@ def upgrade() -> None:
             ["id"],
             ondelete="SET NULL",
         )
-        op.create_index(
-            f"ix_{table}_created_by_user_id", table, ["created_by_user_id"]
-        )
+        op.create_index(f"ix_{table}_created_by_user_id", table, ["created_by_user_id"])
 
     op.add_column(
         "evaluation_runs",
@@ -277,9 +253,7 @@ def upgrade() -> None:
         ["id"],
         ondelete="SET NULL",
     )
-    op.create_index(
-        "ix_evaluation_runs_workspace_id", "evaluation_runs", ["workspace_id"]
-    )
+    op.create_index("ix_evaluation_runs_workspace_id", "evaluation_runs", ["workspace_id"])
     op.create_index(
         "ix_evaluation_runs_created_by_user_id",
         "evaluation_runs",
@@ -298,9 +272,7 @@ def downgrade() -> None:
         op.drop_column("evaluation_runs", name)
     for table in ("conversations", "answer_requests", "documents"):
         op.drop_index(f"ix_{table}_created_by_user_id", table_name=table)
-        op.drop_constraint(
-            f"fk_{table}_created_by_user_id_users", table, type_="foreignkey"
-        )
+        op.drop_constraint(f"fk_{table}_created_by_user_id_users", table, type_="foreignkey")
         op.drop_column(table, "created_by_user_id")
     op.drop_table("audit_events")
     op.drop_table("workspace_invitations")

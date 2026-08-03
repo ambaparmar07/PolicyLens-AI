@@ -26,12 +26,8 @@ ManageMembers = Annotated[
 SettingsDependency = Annotated[Settings, Depends(get_settings)]
 
 
-def invitation_service(
-    session: DatabaseSession, settings: SettingsDependency
-) -> InvitationService:
-    return InvitationService(
-        session, settings, create_invitation_delivery_provider(settings)
-    )
+def invitation_service(session: DatabaseSession, settings: SettingsDependency) -> InvitationService:
+    return InvitationService(session, settings, create_invitation_delivery_provider(settings))
 
 
 @router.post(

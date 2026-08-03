@@ -54,9 +54,7 @@ class WorkspaceRepository:
         )
         result = await self._session.execute(statement)
         total = await self._session.scalar(
-            select(func.count())
-            .select_from(WorkspaceMembership)
-            .where(*membership_filter)
+            select(func.count()).select_from(WorkspaceMembership).where(*membership_filter)
         )
         return list(result.scalars()), total or 0
 

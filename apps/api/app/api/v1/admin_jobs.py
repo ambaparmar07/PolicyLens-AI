@@ -1,14 +1,13 @@
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 
 from app.api.dependencies import DatabaseSession
 from app.auth.dependencies import CurrentUser, authorize_workspace_route
 from app.core.config import get_settings
 from app.core.exceptions import DocumentNotFoundError
-from app.models.document import Document
 from app.models.document_dead_letter import DocumentDeadLetter
 from app.models.document_outbox import DocumentOutboxEvent, OutboxStatus
 from app.models.document_processing_job import (
@@ -129,7 +128,9 @@ async def list_stale_jobs(
                 "status": j.status,
                 "current_stage": j.current_stage,
                 "progress_percent": j.progress_percent,
-                "last_heartbeat_at": j.last_heartbeat_at.isoformat() if j.last_heartbeat_at else None,
+                "last_heartbeat_at": j.last_heartbeat_at.isoformat()
+                if j.last_heartbeat_at
+                else None,
                 "attempt_count": j.attempt_count,
                 "max_attempts": j.max_attempts,
             }

@@ -47,12 +47,8 @@ class WorkspaceService:
             raise WorkspaceNotFoundError
         return workspace
 
-    async def list(
-        self, user_id: UUID, *, limit: int, offset: int
-    ) -> tuple[list[Workspace], int]:
-        return await self._repository.list_for_user(
-            user_id, limit=limit, offset=offset
-        )
+    async def list(self, user_id: UUID, *, limit: int, offset: int) -> tuple[list[Workspace], int]:
+        return await self._repository.list_for_user(user_id, limit=limit, offset=offset)
 
     async def update(self, workspace_id: UUID, payload: WorkspaceUpdate) -> Workspace:
         workspace = await self.get(workspace_id)

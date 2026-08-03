@@ -5,6 +5,7 @@ import httpx
 import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 
 from app.api.router import api_router
 from app.core.config import get_settings
@@ -60,6 +61,7 @@ def create_app() -> FastAPI:
     @application.get("/metrics", response_class=PlainTextResponse)
     async def metrics() -> PlainTextResponse:
         from sqlalchemy import func, select
+
         from app.db.session import async_session_factory
         from app.models.document import Document, DocumentStatus
         from app.models.document_dead_letter import DocumentDeadLetter
@@ -122,4 +124,3 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
-

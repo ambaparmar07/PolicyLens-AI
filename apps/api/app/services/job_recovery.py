@@ -11,7 +11,6 @@ from app.models.document_processing_job import (
     ACTIVE_JOB_STATUSES,
     DocumentProcessingJob,
     JobStatus,
-    JobType,
 )
 from app.repositories.document import DocumentRepository
 from app.repositories.document_dead_letter import DocumentDeadLetterRepository
@@ -51,7 +50,20 @@ class JobRecoveryService:
                 DocumentProcessingJob.last_heartbeat_at < threshold,
             )
         )
-        return list(result.scalars())
+        if hasattr(result, "scalars"):
+            raw_scalars = result.scalars
+            scalars = raw_scalars() if callable(raw_scalars) else raw_scalars
+            if hasattr(scalars, "__await__") and not isinstance(scalars, list):
+                scalars = await scalars
+            if isinstance(scalars, list):
+                return scalars
+            if hasattr(scalars, "all"):
+                all_res = scalars.all()
+                if hasattr(all_res, "__await__") and not isinstance(all_res, list):
+                    all_res = await all_res
+                return list(all_res)
+            return list(scalars)
+        return list(result)
 
     async def recover_stale_jobs(
         self,
@@ -127,7 +139,10 @@ class JobRecoveryService:
                     JobStatus.FAILED,
                     stage="failed",
                     error_code="stale_heartbeat_timeout",
-                    error_message="Processing failed due to stale worker heartbeat (max retries exceeded).",
+                    error_message=(
+                        "Processing failed due to stale worker heartbeat "
+                        "(max retries exceeded)."
+                    ),
                 )
 
                 doc = await self._documents.get_by_id(job.document_id)

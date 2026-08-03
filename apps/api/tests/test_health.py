@@ -39,7 +39,6 @@ def test_health_endpoint_reports_dependency_statuses() -> None:
     }
 
 
-
 def test_unknown_route_uses_consistent_error_schema() -> None:
     with TestClient(app) as client:
         response = client.get("/does-not-exist")

@@ -9,7 +9,6 @@ from app.models.document_processing_job import (
     ACTIVE_JOB_STATUSES,
     DocumentProcessingJob,
     JobStatus,
-    JobType,
 )
 from app.services.status_transitions import validate_job_status_transition
 

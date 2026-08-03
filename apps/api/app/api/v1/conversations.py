@@ -123,9 +123,7 @@ async def update_conversation(
         Permission.CONVERSATION_UPDATE,
         require_creator_for_member=True,
     )
-    conversation = await service.update(
-        workspace_id, conversation_id, payload
-    )
+    conversation = await service.update(workspace_id, conversation_id, payload)
     return ConversationService.to_response(conversation)
 
 

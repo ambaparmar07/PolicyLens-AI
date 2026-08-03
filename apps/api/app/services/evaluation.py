@@ -115,12 +115,10 @@ class EvaluationService:
         )
         document_ids_by_title = {item.title.casefold(): item.id for item in documents}
 
-        async def answer(
-            question: str, expected_titles: list[str], allow_weak: bool
-        ) -> Any:
+        async def answer(question: str, expected_titles: list[str], allow_weak: bool) -> Any:
             use_all_documents = "*" in expected_titles
-            titles = [] if use_all_documents else (
-                expected_titles or self._inferred_titles(question)
+            titles = (
+                [] if use_all_documents else (expected_titles or self._inferred_titles(question))
             )
             if not allow_weak and not titles:
                 # Keep unanswerable cases focused on refusal behavior rather than
@@ -261,9 +259,7 @@ class EvaluationService:
         offset: int,
         workspace_ids: list[UUID] | None = None,
     ) -> tuple[list[EvaluationRun], int]:
-        return await self._repository.list(
-            limit=limit, offset=offset, workspace_ids=workspace_ids
-        )
+        return await self._repository.list(limit=limit, offset=offset, workspace_ids=workspace_ids)
 
     async def get(self, run_id: UUID) -> EvaluationRun:
         record = await self._repository.get(run_id)
@@ -361,9 +357,7 @@ class EvaluationService:
         }
 
     @staticmethod
-    def _suite_thresholds(
-        thresholds: ThresholdConfig, suite: str
-    ) -> ThresholdConfig:
+    def _suite_thresholds(thresholds: ThresholdConfig, suite: str) -> ThresholdConfig:
         prefixes = {
             "retrieval": ("retrieval.", "latency.retrieval_"),
             "answers": ("answers.", "citations.", "latency.answer_"),

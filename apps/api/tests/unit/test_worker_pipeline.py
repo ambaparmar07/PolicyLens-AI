@@ -6,13 +6,11 @@ import pytest
 from app.core.config import get_settings
 from app.core.exceptions import (
     EncryptedPDFError,
-    ExtractionFailedError,
-    WeaviateUnavailableError,
 )
 from app.models.document import DocumentStatus
 from app.models.document_chunk import ChunkIndexStatus
 from app.models.document_processing_job import JobStatus
-from app.worker.tasks import _run_pipeline, process_and_index_document
+from app.worker.tasks import _run_pipeline
 
 
 @pytest.mark.asyncio
@@ -20,7 +18,7 @@ async def test_worker_pipeline_success_end_to_end(tmp_path) -> None:
     workspace_id = uuid4()
     document_id = uuid4()
     job_id = uuid4()
-    settings = get_settings()
+    get_settings()
 
     # Mock DB objects
     workspace_repo = AsyncMock()
@@ -71,7 +69,11 @@ async def test_worker_pipeline_success_end_to_end(tmp_path) -> None:
     storage = MagicMock()
     storage.exists.return_value = True
     storage.open.return_value = tmp_path / "policy.txt"
-    (tmp_path / "policy.txt").write_text("1. LEAVE POLICY\n\nFull-time employees receive 24 paid annual leave days in each calendar year.")
+    (tmp_path / "policy.txt").write_text(
+        "1. LEAVE POLICY\n\n"
+        "Full-time employees receive 24 paid annual leave days "
+        "in each calendar year."
+    )
 
     vector_repo = AsyncMock()
     vector_repo.ensure_collection = AsyncMock()
@@ -121,6 +123,7 @@ async def test_worker_pipeline_permanent_error_marks_failed_no_retry(tmp_path) -
     doc_repo = AsyncMock()
     mock_doc = MagicMock(
         id=document_id,
+        workspace_id=workspace_id,
         original_filename="scan.pdf",
         title="scan",
         storage_path=f"{workspace_id}/{document_id}/scan.pdf",

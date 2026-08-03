@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.models.mixins import TimestampMixin
@@ -34,14 +34,22 @@ class SearchQueryLog(TimestampMixin, Base):
     query_text: Mapped[str] = mapped_column(Text, nullable=False)
     latency_ms: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     retrieved_chunks_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    retrieved_document_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
+    retrieved_document_ids: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, server_default="[]"
+    )
     top_chunk_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, server_default="[]")
-    citations: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, server_default="[]")
+    citations: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, server_default="[]"
+    )
     prompt_version: Mapped[str] = mapped_column(String(50), nullable=False, server_default="v1")
-    embedding_model: Mapped[str] = mapped_column(String(100), nullable=False, server_default="text-embedding-3-small")
+    embedding_model: Mapped[str] = mapped_column(
+        String(100), nullable=False, server_default="text-embedding-3-small"
+    )
     llm_model: Mapped[str] = mapped_column(String(100), nullable=False, server_default="gpt-4o")
     reranker_version: Mapped[str | None] = mapped_column(String(50), nullable=True)
-    retrieval_strategy: Mapped[str] = mapped_column(String(50), nullable=False, server_default="hybrid")
+    retrieval_strategy: Mapped[str] = mapped_column(
+        String(50), nullable=False, server_default="hybrid"
+    )
     temperature: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     top_k: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
     answer_generated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

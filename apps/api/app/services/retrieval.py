@@ -255,9 +255,7 @@ class RetrievalService:
                     "min_result_count": self._settings.evidence_min_result_count,
                     "min_score_gap": self._settings.evidence_min_score_gap,
                     "min_relevance_score": self._settings.evidence_min_relevance_score,
-                    "conflict_min_topic_alignment": (
-                        self._settings.conflict_min_topic_alignment
-                    ),
+                    "conflict_min_topic_alignment": (self._settings.conflict_min_topic_alignment),
                 },
             },
         )
@@ -368,7 +366,6 @@ class RetrievalService:
             ):
                 active.append(hit)
         return active
-
 
     @staticmethod
     def _map_hit(

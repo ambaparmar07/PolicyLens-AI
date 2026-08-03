@@ -15,9 +15,7 @@ router = APIRouter(prefix="/workspaces/{workspace_id}/audit-events")
 @router.get(
     "",
     response_model=list[AuditEventResponse],
-    dependencies=[
-        Depends(require_workspace_permission(Permission.WORKSPACE_MANAGE_SETTINGS))
-    ],
+    dependencies=[Depends(require_workspace_permission(Permission.WORKSPACE_MANAGE_SETTINGS))],
 )
 async def list_audit_events(
     workspace_id: UUID,

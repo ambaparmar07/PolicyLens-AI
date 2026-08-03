@@ -115,14 +115,10 @@ async def test_oidc_validates_signature_issuer_audience_and_expiry() -> None:
     )
     with pytest.raises(ExpiredTokenError):
         await provider.validate_access_token(expired)
-    wrong_issuer = jwt.encode(
-        {**claims, "iss": "https://wrong.example"}, secret, algorithm="HS256"
-    )
+    wrong_issuer = jwt.encode({**claims, "iss": "https://wrong.example"}, secret, algorithm="HS256")
     with pytest.raises(InvalidTokenError):
         await provider.validate_access_token(wrong_issuer)
-    wrong_audience = jwt.encode(
-        {**claims, "aud": "another-api"}, secret, algorithm="HS256"
-    )
+    wrong_audience = jwt.encode({**claims, "aud": "another-api"}, secret, algorithm="HS256")
     with pytest.raises(InvalidTokenError):
         await provider.validate_access_token(wrong_audience)
     unsupported_algorithm = jwt.encode(claims, secret, algorithm="HS384")
@@ -146,9 +142,7 @@ def test_invitation_hash_is_stable_and_does_not_contain_token() -> None:
 
 
 def test_redirect_and_audit_sanitization() -> None:
-    assert is_safe_redirect(
-        "http://localhost:3000/invitations/accept", "http://localhost:3000"
-    )
+    assert is_safe_redirect("http://localhost:3000/invitations/accept", "http://localhost:3000")
     assert not is_safe_redirect("https://evil.example", "http://localhost:3000")
     metadata = sanitize_audit_metadata(
         {

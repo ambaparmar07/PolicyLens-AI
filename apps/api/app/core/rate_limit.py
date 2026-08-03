@@ -1,9 +1,8 @@
 import time
-from typing import Annotated
 
 import redis.asyncio as aioredis
 import structlog
-from fastapi import Header, HTTPException, Request, status
+from fastapi import HTTPException, Request, status
 
 from app.core.config import get_settings
 

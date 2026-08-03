@@ -54,16 +54,12 @@ class DeterministicConversationQueryResolver:
                 context_classification=ContextClassification.STANDALONE,
             )
         prior_user_messages = [
-            message.content
-            for message in history.messages
-            if message.role is MessageRole.USER
+            message.content for message in history.messages if message.role is MessageRole.USER
         ]
         prior = "\n".join(prior_user_messages).casefold()
         latest_user_topic = prior_user_messages[-1].casefold() if prior_user_messages else prior
         lowered = normalized.casefold()
-        standalone = self._resolve_known_follow_up(
-            lowered, prior, latest_user_topic, normalized
-        )
+        standalone = self._resolve_known_follow_up(lowered, prior, latest_user_topic, normalized)
         confidence = (
             ResolutionConfidence.HIGH if standalone != normalized else ResolutionConfidence.LOW
         )

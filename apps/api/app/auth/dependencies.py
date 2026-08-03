@@ -72,7 +72,6 @@ ROUTE_PERMISSIONS: dict[str, Permission] = {
 }
 
 
-
 SettingsDependency = Annotated[Settings, Depends(get_settings)]
 
 
@@ -131,16 +130,13 @@ def require_workspace_permission(
     return dependency
 
 
-def require_workspace_owner(
-) -> Callable[..., Coroutine[Any, Any, WorkspaceMembership]]:
+def require_workspace_owner() -> Callable[..., Coroutine[Any, Any, WorkspaceMembership]]:
     async def dependency(
         workspace_id: UUID,
         user: CurrentUser,
         session: DatabaseSession,
     ) -> WorkspaceMembership:
-        return await AuthorizationService(session).require_workspace_owner(
-            user, workspace_id
-        )
+        return await AuthorizationService(session).require_workspace_owner(user, workspace_id)
 
     return dependency
 
@@ -162,6 +158,4 @@ async def authorize_workspace_route(
         from app.core.exceptions import PermissionDeniedError
 
         raise PermissionDeniedError
-    return await AuthorizationService(session).require_permission(
-        user, workspace_id, permission
-    )
+    return await AuthorizationService(session).require_permission(user, workspace_id, permission)

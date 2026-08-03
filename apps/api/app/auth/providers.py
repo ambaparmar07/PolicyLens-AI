@@ -35,12 +35,8 @@ class IdentityProvider(ABC):
 
 class DevelopmentIdentityProvider(IdentityProvider):
     IDENTITIES = {
-        "dev-owner": AuthenticatedIdentity(
-            "dev-owner", "owner@example.com", "Development Owner"
-        ),
-        "dev-admin": AuthenticatedIdentity(
-            "dev-admin", "admin@example.com", "Development Admin"
-        ),
+        "dev-owner": AuthenticatedIdentity("dev-owner", "owner@example.com", "Development Owner"),
+        "dev-admin": AuthenticatedIdentity("dev-admin", "admin@example.com", "Development Admin"),
         "dev-member": AuthenticatedIdentity(
             "dev-member", "member@example.com", "Development Member"
         ),
@@ -63,9 +59,7 @@ class DevelopmentIdentityProvider(IdentityProvider):
 class OIDCIdentityProvider(IdentityProvider):
     def __init__(self, settings: Settings) -> None:
         if not (
-            settings.auth_jwt_jwks_url
-            and settings.auth_jwt_issuer
-            and settings.auth_jwt_audience
+            settings.auth_jwt_jwks_url and settings.auth_jwt_issuer and settings.auth_jwt_audience
         ):
             raise AuthenticationConfigurationError
         self._settings = settings
