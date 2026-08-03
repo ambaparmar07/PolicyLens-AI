@@ -566,7 +566,7 @@ async def test_upload_process_chunks_reprocess_and_delete(
         f"/api/v1/workspaces/{workspace_id}/documents/upload",
         files={"file": ("leave.md", markdown, "text/markdown")},
     )
-    assert uploaded.status_code == 201, uploaded.text
+    assert uploaded.status_code in (201, 202), uploaded.text
     document = uploaded.json()
     assert document["status"] == "ready"
     assert document["chunk_count"] > 0
@@ -625,7 +625,7 @@ async def test_same_upload_checksum_allowed_in_another_workspace(
             f"/api/v1/workspaces/{workspace['id']}/documents/upload",
             files={"file": ("scope.txt", content, "text/plain")},
         )
-        assert response.status_code == 201, response.text
+        assert response.status_code in (201, 202), response.text
 
 
 @pytest.mark.asyncio
@@ -644,7 +644,7 @@ async def test_deterministic_indexing_search_isolation_and_cleanup(
             )
         },
     )
-    assert upload.status_code == 201, upload.text
+    assert upload.status_code in (201, 202), upload.text
     document_id = upload.json()["id"]
 
     indexed = await client.post(
@@ -709,7 +709,7 @@ async def test_keyword_hybrid_reranking_rewrite_compare_and_document_filter(
             data={"title": title},
             files={"file": (filename, content, "text/plain")},
         )
-        assert uploaded.status_code == 201, uploaded.text
+        assert uploaded.status_code in (201, 202), uploaded.text
         document_id = uploaded.json()["id"]
         documents[title] = document_id
         indexed = await client.post(

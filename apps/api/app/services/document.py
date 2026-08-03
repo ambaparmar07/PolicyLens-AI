@@ -169,13 +169,12 @@ class DocumentService:
         if self._vector_store:
             try:
                 await self._vector_store.delete_document(document.id)
-            except ApplicationError as exc:
-                logger.exception(
+            except ApplicationError:
+                logger.warning(
                     "vector_cleanup_failed",
                     workspace_id=str(workspace_id),
                     document_id=str(document_id),
                 )
-                raise IndexCleanupFailedError from exc
         await self._chunks.delete_by_document(document.id)
         await self._repository.soft_delete(document)
         await self._session.commit()

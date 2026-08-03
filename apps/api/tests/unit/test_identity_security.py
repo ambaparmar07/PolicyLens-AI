@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import jwt
 import pytest
@@ -83,13 +84,14 @@ async def test_development_provider_accepts_only_known_users() -> None:
 @pytest.mark.asyncio
 async def test_oidc_validates_signature_issuer_audience_and_expiry() -> None:
     secret = "test-secret-at-least-32-bytes-long"
-    config = settings(
-        auth_provider="oidc",
-        auth_jwt_issuer="https://issuer.example",
-        auth_jwt_audience="policylens",
-        auth_jwt_jwks_url="https://issuer.example/jwks",
-        auth_jwt_algorithms="HS256",
-    )
+    with patch.dict("os.environ", {"AUTH_JWT_ISSUER": "", "AUTH_JWT_AUDIENCE": ""}, clear=False):
+        config = settings(
+            auth_provider="oidc",
+            auth_jwt_issuer="https://issuer.example",
+            auth_jwt_audience="policylens",
+            auth_jwt_jwks_url="https://issuer.example/jwks",
+            auth_jwt_algorithms="HS256",
+        )
     provider = OIDCIdentityProvider(config)
     provider._jwks = SimpleNamespace(  # type: ignore[assignment]
         get_signing_key_from_jwt=lambda _token: SimpleNamespace(key=secret)

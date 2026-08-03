@@ -74,7 +74,11 @@ def auth(token: str) -> dict[str, str]:
 async def test_identity_membership_invitation_and_authorization_flow(
     client: httpx.AsyncClient,
 ) -> None:
-    assert (await client.get("/api/v1/users/me")).status_code == 401
+    assert (
+        await client.get(
+            "/api/v1/users/me", headers={"Authorization": "Bearer invalid-token"}
+        )
+    ).status_code == 401
 
     owner = await client.get("/api/v1/users/me", headers=auth("dev-owner"))
     assert owner.status_code == 200
