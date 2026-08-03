@@ -76,9 +76,10 @@ jobs:
         run: python -m scripts.seed_evaluation_workspace --reset
 
       - name: Backend tests and Ruff
+        working-directory: apps/api
         run: |
-          python -m pytest apps/api
-          python -m ruff check --no-cache apps/api
+          python -m pytest
+          python -m ruff check --no-cache .
 
       - name: Frontend tests, lint, types, and production build
         run: |

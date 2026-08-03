@@ -47,12 +47,14 @@ jobs:
           pip install -r apps/api/requirements.lock
 
       - name: Run Ruff Linter
-        run: python -m ruff check apps/api
+        working-directory: apps/api
+        run: python -m ruff check .
 
       - name: Validate Alembic Migrations
         run: python scripts/validate_migrations.py
 
       - name: Run Pytest Test Suite
+        working-directory: apps/api
         env:
           DATABASE_URL: postgresql+asyncpg://policylens:policylens_secret@localhost:5432/policylens_db
           JOB_BROKER_URL: redis://localhost:6379/0
@@ -63,7 +65,7 @@ jobs:
           AUTH_JWT_ISSUER: "http://localhost/issuer"
           AUTH_JWT_AUDIENCE: "policylens"
           AUTH_JWT_JWKS_URL: "http://localhost/jwks.json"
-        run: python -m pytest apps/api
+        run: python -m pytest
 
   lint-and-test-web:
     name: Lint & Build (Web)
@@ -79,19 +81,24 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
 
       - name: Install Web Dependencies
-        run: npm ci --prefix apps/web
+        working-directory: apps/web
+        run: npm ci
 
       - name: Lint Web
-        run: npm --prefix apps/web run lint
+        working-directory: apps/web
+        run: npm run lint
 
       - name: Typecheck Web
-        run: npm --prefix apps/web run typecheck
+        working-directory: apps/web
+        run: npm run typecheck
 
       - name: Unit Test Web
-        run: npm --prefix apps/web run test
+        working-directory: apps/web
+        run: npm run test
 
       - name: Build Web Production
-        run: npm --prefix apps/web run build
+        working-directory: apps/web
+        run: npm run build
 
   security-scan:
     name: DevSecOps Vulnerability Scan
