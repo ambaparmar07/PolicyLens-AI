@@ -64,12 +64,32 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _resolve_root(root: Path) -> Path:
+    if root and (root / "retrieval.jsonl").exists():
+        return root
+
+    for start in (Path.cwd(), Path(__file__).resolve()):
+        curr = start if start.is_dir() else start.parent
+        for _ in range(6):
+            target = curr / "data" / "evaluation" / "golden"
+            if (target / "retrieval.jsonl").exists():
+                return target
+            if (curr / "retrieval.jsonl").exists():
+                return curr
+            if curr.parent == curr:
+                break
+            curr = curr.parent
+
+    return root
+
+
 def validate_dataset(
     root: Path,
     *,
     known_documents: set[str] | None = None,
     known_sections: set[str] | None = None,
 ) -> DatasetValidation:
+    root = _resolve_root(root)
     errors: list[str] = []
     ids: set[str] = set()
     fingerprints: set[str] = set()
@@ -124,6 +144,7 @@ def validate_dataset(
 
 
 def load_suite(root: Path, suite: str) -> list[GoldenExample | GoldenConversation]:
+    root = _resolve_root(root)
     names = {
         "retrieval": ("retrieval.jsonl",),
         "answers": ("answers.jsonl", "refusal.jsonl", "conflicts.jsonl"),

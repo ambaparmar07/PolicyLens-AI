@@ -5,6 +5,19 @@ from pydantic import AliasChoices, AnyHttpUrl, Field, PostgresDsn, model_validat
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _resolve_repo_path(relative_path_str: str) -> Path:
+    rel_path = Path(relative_path_str)
+    if rel_path.is_absolute():
+        return rel_path
+    repo_path = PROJECT_ROOT / rel_path
+    if repo_path.exists() or repo_path.parent.exists():
+        return repo_path
+    return rel_path
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -44,7 +57,9 @@ class Settings(BaseSettings):
     database_pool_size: int = Field(default=5, ge=1, le=50)
     database_max_overflow: int = Field(default=10, ge=0, le=100)
     database_pool_timeout: float = Field(default=30.0, ge=1.0, le=120.0)
-    upload_directory: Path = Field(default=Path("data/uploads"))
+    upload_directory: Path = Field(
+        default_factory=lambda: _resolve_repo_path("data/uploads")
+    )
     max_upload_size_bytes: int = Field(default=20 * 1024 * 1024, ge=1)
     max_pdf_pages: int = Field(default=500, ge=1)
     max_extracted_characters: int = Field(default=5_000_000, ge=1)
@@ -170,10 +185,18 @@ class Settings(BaseSettings):
     conversation_allow_parallel_messages: bool = False
     enable_evaluation_endpoints: bool = False
     eval_dataset_version: str = "v1"
-    eval_dataset_path: Path = Path("data/evaluation/golden")
-    eval_thresholds_path: Path = Path("config/evaluation_thresholds.yaml")
-    eval_report_directory: Path = Path("data/evaluation/reports")
-    eval_cache_directory: Path = Path("data/evaluation/cache")
+    eval_dataset_path: Path = Field(
+        default_factory=lambda: _resolve_repo_path("data/evaluation/golden")
+    )
+    eval_thresholds_path: Path = Field(
+        default_factory=lambda: _resolve_repo_path("config/evaluation_thresholds.yaml")
+    )
+    eval_report_directory: Path = Field(
+        default_factory=lambda: _resolve_repo_path("data/evaluation/reports")
+    )
+    eval_cache_directory: Path = Field(
+        default_factory=lambda: _resolve_repo_path("data/evaluation/cache")
+    )
     eval_default_suite: str = "full"
     eval_fail_on_threshold: bool = True
     eval_baseline_run_id: str | None = None
@@ -228,6 +251,18 @@ class Settings(BaseSettings):
     background_jobs_enabled: bool = Field(
         default=True,
         validation_alias=AliasChoices("background_jobs_enabled", "BACKGROUND_JOBS_ENABLED"),
+    )
+    celery_task_always_eager: bool = Field(
+        default=False,
+        validation_alias=AliasChoices(
+            "celery_task_always_eager", "CELERY_TASK_ALWAYS_EAGER"
+        ),
+    )
+    celery_task_eager_propagates: bool = Field(
+        default=False,
+        validation_alias=AliasChoices(
+            "celery_task_eager_propagates", "CELERY_TASK_EAGER_PROPAGATES"
+        ),
     )
     job_broker_url: str = Field(
         default="redis://redis:6379/0",

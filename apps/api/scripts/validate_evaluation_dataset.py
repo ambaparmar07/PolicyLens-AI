@@ -10,10 +10,12 @@ def main() -> int:
     parser.add_argument(
         "--dataset-path",
         type=Path,
-        default=get_settings().eval_dataset_path,
+        default=None,
     )
     args = parser.parse_args()
-    result = validate_dataset(args.dataset_path)
+    get_settings.cache_clear()
+    dataset_path = args.dataset_path or get_settings().eval_dataset_path
+    result = validate_dataset(dataset_path)
     print(f"examples={result.example_count} sha256={result.dataset_hash}")
     if result.valid:
         print("Golden evaluation dataset is valid")

@@ -19,6 +19,8 @@ jobs:
       LLM_PROVIDER: deterministic
       RERANKER_PROVIDER: deterministic
       CONVERSATION_QUERY_PROVIDER: deterministic
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      CELERY_TASK_EAGER_PROPAGATES: "true"
       ENABLE_EVALUATION_ENDPOINTS: "true"
       EVAL_DATASET_PATH: data/evaluation/golden
       EVAL_THRESHOLDS_PATH: config/evaluation_thresholds.yaml

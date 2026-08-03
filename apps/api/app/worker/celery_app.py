@@ -18,6 +18,8 @@ celery_app.conf.update(
     accept_content=["json"],
     timezone="UTC",
     enable_utc=True,
+    task_always_eager=settings.celery_task_always_eager,
+    task_eager_propagates=settings.celery_task_eager_propagates,
     task_default_queue="default",
     task_queues={
         "high": {"exchange": "high", "routing_key": "high"},
