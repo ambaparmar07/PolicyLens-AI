@@ -14,12 +14,18 @@ class Settings(BaseSettings):
         populate_by_name=True,
     )
 
-    name: str = Field(default="PolicyLens AI", validation_alias=AliasChoices("name", "APP_NAME"))
-    version: str = Field(default="0.1.0", validation_alias=AliasChoices("version", "APP_VERSION"))
+    name: str = Field(
+        default="PolicyLens AI", validation_alias=AliasChoices("name", "APP_NAME")
+    )
+    version: str = Field(
+        default="0.1.0", validation_alias=AliasChoices("version", "APP_VERSION")
+    )
     environment: str = Field(
         default="development", validation_alias=AliasChoices("environment", "APP_ENVIRONMENT")
     )
-    log_level: str = Field(default="INFO", validation_alias=AliasChoices("log_level", "APP_LOG_LEVEL"))
+    log_level: str = Field(
+        default="INFO", validation_alias=AliasChoices("log_level", "APP_LOG_LEVEL")
+    )
     cors_origins: list[AnyHttpUrl] = Field(
         default=["http://localhost:3000"],
         validation_alias=AliasChoices("cors_origins", "APP_CORS_ORIGINS"),
