@@ -53,10 +53,17 @@ jobs:
       - name: Validate Alembic Migrations
         run: python scripts/validate_migrations.py
 
+      - name: Apply Alembic Migrations
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql+asyncpg://policylens:policylens_secret@localhost:5432/policylens_db
+        run: python -m alembic upgrade head
+
       - name: Run Pytest Test Suite
         working-directory: apps/api
         env:
           DATABASE_URL: postgresql+asyncpg://policylens:policylens_secret@localhost:5432/policylens_db
+          TEST_DATABASE_URL: postgresql+asyncpg://policylens:policylens_secret@localhost:5432/policylens_db
           JOB_BROKER_URL: redis://localhost:6379/0
           ENVIRONMENT: test
           AUTH_REQUIRED: "false"

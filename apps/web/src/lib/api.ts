@@ -38,7 +38,6 @@ import type {
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
-const nativeFetch = globalThis.fetch.bind(globalThis);
 const AUTH_TOKEN_KEY = "policylens.dev.access-token";
 
 export function getAuthToken(): string | null {
@@ -63,7 +62,7 @@ async function fetch(
   const token = getAuthToken();
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  return nativeFetch(input, { ...init, headers });
+  return globalThis.fetch(input, { ...init, headers });
 }
 
 export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
