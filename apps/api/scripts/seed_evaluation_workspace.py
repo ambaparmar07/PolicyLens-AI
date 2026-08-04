@@ -91,12 +91,23 @@ async def run(args: argparse.Namespace) -> int:
                     files={"file": (path.name, source, mime)},
                     data={"title": TITLES[path.name]},
                 )
-            await request(
-                client,
-                "POST",
-                f"/api/v1/workspaces/{workspace_id}/documents/{document['id']}/index",
-                json={"force": False},
-            )
+            doc_id = document["id"]
+            doc_url = f"/api/v1/workspaces/{workspace_id}/documents/{doc_id}"
+            for _ in range(60):
+                doc = await request(client, "GET", doc_url)
+                if doc["status"] == "ready":
+                    break
+                await asyncio.sleep(2)
+            else:
+                raise RuntimeError(f"{path.name}: stuck in status {doc['status']}")
+            index_url = f"{doc_url}/index"
+            for _ in range(10):
+                resp = await client.request("POST", index_url, json={"force": False})
+                if resp.status_code == 409:
+                    await asyncio.sleep(2)
+                    continue
+                resp.raise_for_status()
+                break
             print(f"ready+indexed: {path.name}")
         documents = (
             await request(client, "GET", f"/api/v1/workspaces/{workspace_id}/documents?limit=100")

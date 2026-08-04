@@ -5,8 +5,8 @@ from pydantic import (
     AliasChoices,
     AnyHttpUrl,
     Field,
-    PostgresDsn,
     model_validator,
+    PostgresDsn,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
