@@ -24,6 +24,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Seed isolated PolicyLens evaluation data")
     parser.add_argument("--api-url", default="http://localhost:8000")
     parser.add_argument("--fixtures", type=Path, default=Path("../../data/evaluation/fixtures"))
+    parser.add_argument("--token", default="dev-owner")
     parser.add_argument("--reset", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
@@ -36,10 +37,16 @@ async def request(client: httpx.AsyncClient, method: str, path: str, **kwargs: A
 
 
 async def run(args: argparse.Namespace) -> int:
+    fixtures_dir = args.fixtures
+    if not fixtures_dir.exists():
+        fixtures_dir = Path(__file__).resolve().parents[2] / "data" / "evaluation" / "fixtures"
     if args.dry_run:
-        print(f"Would seed {len(list(args.fixtures.glob('*.*')))} fixtures into {SLUG}")
+        print(f"Would seed {len(list(fixtures_dir.glob('*.*')))} fixtures into {SLUG}")
         return 0
-    async with httpx.AsyncClient(base_url=args.api_url, timeout=120) as client:
+    headers = {"Authorization": f"Bearer {args.token}"} if args.token else {}
+    async with httpx.AsyncClient(
+        base_url=args.api_url, timeout=120, headers=headers
+    ) as client:
         workspaces = (await request(client, "GET", "/api/v1/workspaces?limit=100"))["items"]
         workspace = next((item for item in workspaces if item["slug"] == SLUG), None)
         if workspace and args.reset:
@@ -72,7 +79,7 @@ async def run(args: argparse.Namespace) -> int:
             await request(client, "GET", f"/api/v1/workspaces/{workspace_id}/documents?limit=100")
         )["items"]
         filenames = {item["original_filename"] for item in existing if item["status"] != "deleted"}
-        for path in sorted(args.fixtures.glob("*.*")):
+        for path in sorted(fixtures_dir.glob("*.*")):
             if path.name in filenames:
                 continue
             mime = "text/markdown" if path.suffix == ".md" else "text/plain"
