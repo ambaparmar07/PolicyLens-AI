@@ -1,13 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import (
-    AliasChoices,
-    AnyHttpUrl,
-    Field,
-    model_validator,
-    PostgresDsn,
-)
+from pydantic import AliasChoices, AnyHttpUrl, Field, PostgresDsn, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 

@@ -93,9 +93,19 @@ async def run(args: argparse.Namespace) -> int:
                 )
             doc_id = document["id"]
             doc_url = f"/api/v1/workspaces/{workspace_id}/documents/{doc_id}"
+            # Trigger synchronous reprocessing (Celery eager mode
+            # cannot use asyncio.run inside the running event loop,
+            # so the background task stays queued; /reprocess runs
+            # the extraction+chunking pipeline inline).
+            reprocess_resp = await client.request(
+                "POST", f"{doc_url}/reprocess"
+            )
+            if reprocess_resp.status_code not in (200, 409):
+                reprocess_resp.raise_for_status()
+            # Poll until the document reaches ready status
             for _ in range(60):
                 doc = await request(client, "GET", doc_url)
-                if doc["status"] == "ready":
+                if doc["status"] in ("ready", "searchable"):
                     break
                 await asyncio.sleep(2)
             else:
@@ -112,7 +122,9 @@ async def run(args: argparse.Namespace) -> int:
         documents = (
             await request(client, "GET", f"/api/v1/workspaces/{workspace_id}/documents?limit=100")
         )["items"]
-        if not documents or any(item["status"] != "ready" for item in documents):
+        if not documents or any(
+            item["status"] not in ("ready", "searchable") for item in documents
+        ):
             raise RuntimeError("Evaluation documents did not all reach ready state")
         print(workspace_id)
         return 0
