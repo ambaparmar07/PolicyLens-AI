@@ -22,6 +22,7 @@ ROUTE_PERMISSIONS: dict[str, Permission] = {
     "create_document": Permission.DOCUMENT_UPLOAD,
     "list_documents": Permission.DOCUMENT_READ,
     "get_document": Permission.DOCUMENT_READ,
+    "download_document": Permission.DOCUMENT_READ,
     "update_document": Permission.DOCUMENT_UPDATE,
     "delete_document": Permission.DOCUMENT_DELETE,
     "reprocess_document": Permission.DOCUMENT_PROCESS,

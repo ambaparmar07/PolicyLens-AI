@@ -45,8 +45,25 @@ export interface DocumentMetadata {
   status: DocumentStatus;
   page_count: number | null;
   chunk_count: number;
+  file_extension?: string;
+  mime_type?: string | null;
+  file_size_bytes?: number;
+  checksum?: string | null;
+  storage_path?: string;
   error_message?: string | null;
   created_at: string;
+}
+
+export type DocumentSortBy = "created_at" | "title" | "file_size_bytes" | "status";
+export type SortOrder = "asc" | "desc";
+
+export interface GetDocumentsOptions {
+  status?: string;
+  search?: string;
+  sortBy?: DocumentSortBy;
+  order?: SortOrder;
+  limit?: number;
+  offset?: number;
 }
 
 export interface DocumentProcessingJob {
@@ -280,4 +297,55 @@ export interface AnswerHistoryItem {
 export interface AnswerHistoryList {
   items: AnswerHistoryItem[];
   total: number;
+}
+
+export interface UsageAnalytics {
+  workspace_id: string;
+  total_searches: number;
+  total_documents: number;
+  average_latency_ms: number;
+  feedback_positive: number;
+  feedback_negative: number;
+  hallucinations_reported: number;
+  name?: string;
+  description?: string;
+}
+
+export interface SearchLogItem {
+  id: string;
+  query_text: string;
+  latency_ms: number;
+  retrieved_chunks_count: number;
+  embedding_model: string;
+  llm_model: string;
+  answer_generated: boolean;
+  created_at: string;
+}
+
+export interface SearchAnalytics {
+  items: SearchLogItem[];
+  total: number;
+}
+
+export interface DocumentAnalytics {
+  workspace_id: string;
+  searchable_documents: number;
+  processing_documents: number;
+  failed_documents: number;
+}
+
+export interface ModelAnalytics {
+  workspace_id: string;
+  default_embedding_model: string;
+  default_llm_model: string;
+  retrieval_strategy: string;
+}
+
+export interface AuditEvent {
+  id: string;
+  action: string;
+  resource_type: string;
+  resource_id?: string | null;
+  actor_user_id?: string | null;
+  created_at: string;
 }

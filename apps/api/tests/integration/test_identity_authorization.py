@@ -263,3 +263,39 @@ async def test_identity_membership_invitation_and_authorization_flow(
     assert audit.status_code == 200
     actions = {item["action"] for item in audit.json()}
     assert {"workspace.create", "invitation.create", "invitation.accept"} <= actions
+
+
+@pytest.mark.asyncio
+async def test_document_download_authorization(client: httpx.AsyncClient) -> None:
+    # Create workspace
+    workspace = await client.post(
+        "/api/v1/workspaces",
+        headers=auth("dev-owner"),
+        json={"name": "Download Auth Test", "slug": f"dl-{uuid4().hex[:10]}"},
+    )
+    assert workspace.status_code == 201
+    workspace_id = workspace.json()["id"]
+
+    # Create document
+    doc = await client.post(
+        f"/api/v1/workspaces/{workspace_id}/documents",
+        headers=auth("dev-owner"),
+        json={"original_filename": "secret.txt", "title": "Secret Doc", "checksum": "chk-secret"},
+    )
+    assert doc.status_code == 201
+    doc_id = doc.json()["id"]
+
+    # Try to download as owner (should not return 403 Forbidden; might return 404 or 200 depending on storage file existence)
+    res_owner = await client.get(
+        f"/api/v1/workspaces/{workspace_id}/documents/{doc_id}/download",
+        headers=auth("dev-owner"),
+    )
+    assert res_owner.status_code in (200, 404)
+    assert res_owner.status_code != 403
+
+    # Try to download as unauthorized user
+    res_unauth = await client.get(
+        f"/api/v1/workspaces/{workspace_id}/documents/{doc_id}/download",
+        headers={"Authorization": "Bearer dev-viewer"},
+    )
+    assert res_unauth.status_code == 403

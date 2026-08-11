@@ -13,9 +13,15 @@ import type {
   RetrievalResponse,
   RetrievalComparisonResponse,
   RetrievalStrategy,
+  Workspace,
   WorkspaceList,
   AnswerHistoryList,
   GroundedAnswer,
+  UsageAnalytics,
+  SearchAnalytics,
+  DocumentAnalytics,
+  ModelAnalytics,
+  AuditEvent,
 } from "@/types/documents";
 
 import type {
@@ -187,12 +193,63 @@ export async function createWorkspace(name: string, slug: string): Promise<{ id:
   );
 }
 
-export async function getDocuments(workspaceId: string): Promise<DocumentList> {
+export async function getDocuments(
+  workspaceId: string,
+  options: {
+    status?: string;
+    search?: string;
+    sortBy?: string;
+    order?: string;
+    limit?: number;
+    offset?: number;
+  } = {},
+): Promise<DocumentList> {
+  const params = new URLSearchParams();
+  if (options.limit !== undefined) params.set("limit", options.limit.toString());
+  if (options.offset !== undefined) params.set("offset", options.offset.toString());
+  if (options.status) params.set("status", options.status);
+  if (options.search) params.set("search", options.search);
+  if (options.sortBy) params.set("sort_by", options.sortBy);
+  if (options.order) params.set("order", options.order);
+
+  const queryString = params.toString() ? `?${params.toString()}` : "";
   return parseResponse(
-    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/documents`, {
+    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/documents${queryString}`, {
       cache: "no-store",
     }),
   );
+}
+
+export async function renameDocument(
+  workspaceId: string,
+  documentId: string,
+  title: string,
+): Promise<DocumentMetadata> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/documents/${documentId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title }),
+    }),
+  );
+}
+
+export async function deleteDocument(
+  workspaceId: string,
+  documentId: string,
+): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/workspaces/${workspaceId}/documents/${documentId}`,
+    { method: "DELETE" },
+  );
+  if (!response.ok) await parseResponse(response);
+}
+
+export function getDocumentDownloadUrl(
+  workspaceId: string,
+  documentId: string,
+): string {
+  return `${API_BASE_URL}/api/v1/workspaces/${workspaceId}/documents/${documentId}/download`;
 }
 
 export async function getDocumentChunks(
@@ -351,6 +408,7 @@ export async function retrievalSearch(
   documentIds: string[],
   rewriteQuery: boolean,
   debug = false,
+  signal?: AbortSignal,
 ): Promise<RetrievalResponse> {
   const endpoint = debug ? "/debug" : "";
   return parseResponse(
@@ -364,6 +422,7 @@ export async function retrievalSearch(
         document_ids: documentIds,
         rewrite_query: rewriteQuery,
       }),
+      signal,
     }),
   );
 }
@@ -373,12 +432,14 @@ export async function compareRetrieval(
   query: string,
   limit: number,
   documentIds: string[],
+  signal?: AbortSignal,
 ): Promise<RetrievalComparisonResponse> {
   return parseResponse(
     await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/search/compare`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, limit, document_ids: documentIds }),
+      signal,
     }),
   );
 }
@@ -499,6 +560,7 @@ export async function askConversation(
   conversationId: string,
   question: string,
   includeDebug: boolean,
+  signal?: AbortSignal,
 ): Promise<ConversationAskResponse> {
   const endpoint = includeDebug ? "/debug" : "";
   return parseResponse(
@@ -512,6 +574,7 @@ export async function askConversation(
           include_debug: includeDebug,
           idempotency_key: crypto.randomUUID(),
         }),
+        signal,
       },
     ),
   );
@@ -547,6 +610,67 @@ export async function setEvaluationBaseline(runId: string): Promise<EvaluationRu
   return parseResponse(
     await fetch(`${API_BASE_URL}/api/v1/evaluations/runs/${runId}/set-baseline`, {
       method: "POST",
+    }),
+  );
+}
+
+// Workspace Settings & Analytics APIs
+export async function updateWorkspace(
+  workspaceId: string,
+  update: { name?: string; description?: string },
+): Promise<Workspace> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(update),
+    }),
+  );
+}
+
+export async function getWorkspaceUsageAnalytics(workspaceId: string): Promise<UsageAnalytics> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/analytics/usage`, {
+      cache: "no-store",
+    }),
+  );
+}
+
+export async function getWorkspaceSearchAnalytics(
+  workspaceId: string,
+  limit = 50,
+): Promise<SearchAnalytics> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/analytics/searches?limit=${limit}`, {
+      cache: "no-store",
+    }),
+  );
+}
+
+export async function getWorkspaceDocumentAnalytics(workspaceId: string): Promise<DocumentAnalytics> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/analytics/documents`, {
+      cache: "no-store",
+    }),
+  );
+}
+
+export async function getWorkspaceModelAnalytics(workspaceId: string): Promise<ModelAnalytics> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/analytics/models`, {
+      cache: "no-store",
+    }),
+  );
+}
+
+export async function getWorkspaceAuditEvents(
+  workspaceId: string,
+  limit = 100,
+  offset = 0,
+): Promise<AuditEvent[]> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/api/v1/workspaces/${workspaceId}/audit-events?limit=${limit}&offset=${offset}`, {
+      cache: "no-store",
     }),
   );
 }

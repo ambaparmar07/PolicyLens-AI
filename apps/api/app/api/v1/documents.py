@@ -1,7 +1,8 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
+from fastapi.responses import FileResponse
 
 from app.api.dependencies import DatabaseSession
 from app.auth.dependencies import CurrentUser, authorize_workspace_route
@@ -31,6 +32,11 @@ router = APIRouter(
 PaginationLimit = Annotated[int, Query(ge=1, le=100)]
 PaginationOffset = Annotated[int, Query(ge=0)]
 SearchQuery = Annotated[str | None, Query(min_length=1, max_length=255)]
+SortByQuery = Annotated[
+    Literal["created_at", "title", "file_size_bytes", "status"],
+    Query(alias="sort_by"),
+]
+OrderQuery = Annotated[Literal["asc", "desc"], Query(alias="order")]
 
 
 @router.post(
@@ -88,6 +94,8 @@ async def list_documents(
     offset: PaginationOffset = 0,
     document_status: Annotated[DocumentStatus | None, Query(alias="status")] = None,
     search: SearchQuery = None,
+    sort_by: SortByQuery = "created_at",
+    order: OrderQuery = "desc",
 ) -> DocumentListResponse:
     items, total = await DocumentService(session).list(
         workspace_id,
@@ -95,6 +103,8 @@ async def list_documents(
         offset=offset,
         status=document_status,
         search=search,
+        sort_by=sort_by,
+        order=order,
     )
     return DocumentListResponse(items=items, total=total, limit=limit, offset=offset)
 
@@ -107,6 +117,22 @@ async def get_document(
 ) -> DocumentResponse:
     document = await DocumentService(session).get(workspace_id, document_id)
     return DocumentResponse.model_validate(document)
+
+
+@router.get("/{document_id}/download")
+async def download_document(
+    workspace_id: UUID,
+    document_id: UUID,
+    session: DatabaseSession,
+) -> FileResponse:
+    settings = get_settings()
+    service = DocumentService(session, storage=LocalFileStorage(settings.upload_directory))
+    document, file_path = await service.get_download_file(workspace_id, document_id)
+    return FileResponse(
+        path=file_path,
+        filename=document.original_filename,
+        media_type=document.mime_type or "application/octet-stream",
+    )
 
 
 @router.patch("/{document_id}", response_model=DocumentResponse)

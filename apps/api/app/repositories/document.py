@@ -38,6 +38,8 @@ class DocumentRepository:
         offset: int,
         status: DocumentStatus | None = None,
         search: str | None = None,
+        sort_by: str = "created_at",
+        order: str = "desc",
     ) -> tuple[list[Document], int]:
         filters = [
             Document.workspace_id == workspace_id,
@@ -53,9 +55,17 @@ class DocumentRepository:
                     Document.original_filename.ilike(pattern),
                 )
             )
+        sort_column_map = {
+            "title": Document.title,
+            "file_size_bytes": Document.file_size_bytes,
+            "status": Document.status,
+            "created_at": Document.created_at,
+        }
+        column = sort_column_map.get(sort_by, Document.created_at)
+        order_clause = column.asc() if order.lower() == "asc" else column.desc()
         statement = select(Document).where(*filters)
         result = await self._session.execute(
-            statement.order_by(Document.created_at.desc()).limit(limit).offset(offset)
+            statement.order_by(order_clause, Document.id.desc()).limit(limit).offset(offset)
         )
         total = await self._session.scalar(
             select(func.count()).select_from(Document).where(*filters)

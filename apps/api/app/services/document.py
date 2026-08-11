@@ -1,3 +1,4 @@
+from pathlib import Path
 from uuid import UUID
 
 import structlog
@@ -96,6 +97,24 @@ class DocumentService:
         await self._ensure_workspace(workspace_id)
         return await self._get_for_workspace(workspace_id, document_id)
 
+    async def get_download_file(
+        self,
+        workspace_id: UUID,
+        document_id: UUID,
+    ) -> tuple[Document, Path]:
+        await self._ensure_workspace(workspace_id)
+        document = await self._get_for_workspace(workspace_id, document_id)
+        if not document.storage_path or not self._storage:
+            from app.core.exceptions import StoredFileMissingError
+
+            raise StoredFileMissingError
+        if not self._storage.exists(document.storage_path):
+            from app.core.exceptions import StoredFileMissingError
+
+            raise StoredFileMissingError
+        full_path = self._storage.open(document.storage_path)
+        return document, full_path
+
     async def list(
         self,
         workspace_id: UUID,
@@ -104,6 +123,8 @@ class DocumentService:
         offset: int,
         status: DocumentStatus | None = None,
         search: str | None = None,
+        sort_by: str = "created_at",
+        order: str = "desc",
     ) -> tuple[list[Document], int]:
         await self._ensure_workspace(workspace_id)
         return await self._repository.list_by_workspace(
@@ -112,6 +133,8 @@ class DocumentService:
             offset=offset,
             status=status,
             search=search,
+            sort_by=sort_by,
+            order=order,
         )
 
     async def update(
